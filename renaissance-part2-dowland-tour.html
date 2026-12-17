@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dowland’s European Tour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<style>
+:root{
+  --parch:#F4EAD2; --parch2:#EADCB8; --sea:#C9D8D2; --sea-ink:#7E9C96; --land:#EFE2C2; --coast:#6B5232;
+  --board:#3E2418; --gold:#D9A93C; --gold-dk:#9C7417; --ink:#2E2117; --ink-soft:#5E4B3A; --paper:#FFFDF7;
+  --good:#2F7A45; --miss:#B23A2C; --hl:#FFE27A; --line:#DCCBA4;
+  --display:"IM Fell English SC","Palatino Linotype",Georgia,serif;
+  --script:"IM Fell English","Palatino Linotype",Georgia,serif;
+  --body:"Atkinson Hyperlegible",Verdana,Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--body);color:var(--ink);font-size:17px;line-height:1.55;background:var(--parch);
+  background-image:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.5),transparent 55%),radial-gradient(ellipse at 90% 90%,rgba(160,120,60,.13),transparent 60%)}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold-dk);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+
+/* Header */
+.board{background:var(--board);color:#fff;border-radius:14px;padding:14px 20px;display:grid;grid-template-columns:1fr auto;gap:10px 24px;align-items:center;box-shadow:0 6px 0 #22130c;border:2px solid #6b4430}
+.board h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,3.8vw,40px);line-height:1.05;margin:0;color:var(--gold)}
+.board .sub{margin:6px 0 0;color:#ecdcc4;font-size:15px;max-width:62ch}
+.board .right{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.stat{text-align:center}
+.stat b{display:block;font-family:var(--display);font-weight:400;font-size:28px;color:#fff;line-height:1}
+.stat span{font-size:13px;color:#ecdcc4}
+.code{display:flex;gap:6px}
+.code i{font-style:normal;width:36px;height:44px;border-radius:6px;background:#2a170f;display:grid;place-items:center;font-family:var(--display);font-size:24px;color:#8a6a55;border:2px solid #6b4430}
+.code i.on{color:var(--gold);border-color:var(--gold);background:#4a2a1b}
+.lute-badge svg{width:150px;height:62px;display:block}
+.lute-badge .str{stroke:#6b4430;stroke-width:1.6;transition:stroke .6s}
+.lute-badge .str.on{stroke:var(--gold);stroke-width:2.2}
+.traveler-name{grid-column:1/-1;font-size:14px;color:#ecdcc4;margin:0}
+.results-btn{font-family:var(--display);font-size:18px;background:var(--gold);color:var(--board);border:0;border-radius:10px;padding:9px 14px;cursor:pointer;box-shadow:0 4px 0 var(--gold-dk)}
+
+/* Map + journal */
+.tour{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:20px;align-items:start}
+.mapbox{position:relative;border-radius:14px;overflow:hidden;border:8px solid #fff8e6;box-shadow:0 0 0 2px var(--coast),0 10px 24px rgba(62,36,24,.25);background:var(--sea)}
+.mapbox svg.map{display:block;width:100%;height:auto}
+.map .land{fill:var(--land);stroke:var(--coast);stroke-width:1.6;stroke-linejoin:round}
+.map .hatch{fill:none;stroke:var(--sea-ink);stroke-width:1;opacity:.35}
+.map .region{font-family:var(--display);fill:#8a7355;font-size:22px;letter-spacing:3px;text-anchor:middle}
+.map .seaname{font-family:var(--script);font-style:italic;fill:#557a73;font-size:22px;text-anchor:middle}
+.map .leg{fill:none;stroke:#8a6a40;stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round;opacity:.75}
+.map .leg.done{stroke:var(--gold-dk);stroke-dasharray:none;stroke-width:4;opacity:1}
+.map .home{fill:var(--board)}
+.map .homelbl{font-family:var(--display);font-size:22px;fill:var(--board)}
+.pin{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;cursor:pointer;width:46px;height:46px}
+.pin .seal{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:#fff;font-family:var(--display);font-size:24px;border:3px solid #fff8e6;box-shadow:0 3px 0 rgba(0,0,0,.25),0 0 0 2px var(--pc);transition:transform .15s}
+.pin.complete .seal{background:var(--gold);color:var(--board);box-shadow:0 3px 0 var(--gold-dk),0 0 0 2px var(--gold-dk)}
+.pin .lbl{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,248,230,.94);border:1.5px solid var(--coast);border-radius:6px;padding:0 7px;font-family:var(--display);font-size:16px;line-height:1.3;white-space:nowrap;color:var(--ink)}
+.pin.lbl-right .lbl{left:calc(100% + 6px)}
+.pin.lbl-left .lbl{right:calc(100% + 6px)}
+.pin:hover .seal,.pin:focus-visible .seal{transform:scale(1.08)}
+.traveler{position:absolute;width:44px;height:44px;transform:translate(-50%,-115%);transition:left 1.6s ease-in-out,top 1.6s ease-in-out;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.compass{position:absolute;right:10px;bottom:10px;width:78px;height:78px;opacity:.75;pointer-events:none}
+.journal{background:var(--paper);border-radius:14px;padding:14px 16px;box-shadow:0 3px 0 var(--line);border:1px solid var(--line)}
+.journal h2,.panel h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0 0 8px;color:var(--board)}
+.stop{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);border-left:8px solid var(--pc);background:#fff;border-radius:10px;padding:9px 12px;margin:8px 0;cursor:pointer}
+.stop:hover{border-color:var(--pc)}
+.stop .n{width:40px;height:40px;border-radius:50%;background:var(--pc);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:20px}
+.stop.complete .n{background:var(--gold);color:var(--board)}
+.stop .t{display:block;font-family:var(--display);font-size:20px;line-height:1.15}
+.stop .d{display:block;font-size:14px;color:var(--ink-soft)}
+.status{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 9px;border-radius:20px;background:#f1e7d0;margin-top:3px}
+.stop.complete .status{background:var(--good);color:#fff}
+.under{display:grid;grid-template-columns:1fr 1.6fr;gap:18px;margin-top:18px;align-items:start}
+.panel{background:var(--paper);border-radius:14px;padding:16px 20px;box-shadow:0 3px 0 var(--line);border:1px solid var(--line)}
+.panel ol{margin:0;padding-left:20px}
+.panel li{margin:4px 0}
+dl.words{margin:0;columns:2 250px;column-gap:28px}
+dl.words dt{font-weight:700;margin-top:8px;break-after:avoid}
+dl.words dd{margin:0;color:var(--ink-soft);break-inside:avoid}
+.small{font-size:14px;color:var(--ink-soft)}
+.linkish{background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;padding:0;font-size:14px}
+mark,.missed{background:var(--hl)!important;color:var(--ink)!important;box-shadow:0 0 0 5px var(--hl);border-radius:3px}
+
+/* Dialogs */
+dialog{border:0;padding:0;border-radius:16px;max-width:880px;width:calc(100% - 24px);max-height:calc(100vh - 24px);color:var(--ink);background:var(--paper);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(46,26,16,.74)}
+.dlg-head{position:sticky;top:0;z-index:5;background:var(--lc,var(--board));color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dlg-head h2{font-family:var(--display);font-weight:400;margin:0;font-size:clamp(20px,3vw,27px);line-height:1.1}
+.close{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700}
+.dlg-top{position:sticky;top:0;z-index:6}
+.dlg-top .dlg-head{position:static}
+.pill[hidden]{display:none}
+.pill{display:block;margin:0;background:var(--hl);color:var(--ink);font-weight:700;padding:8px 18px;border:0;width:100%;text-align:left;cursor:pointer;font-size:15px}
+.dlg-body{padding:18px 22px 26px}
+.dlg-body h3{font-family:var(--display);font-weight:400;font-size:24px;color:var(--board);margin:28px 0 10px}
+.dlg-body h3:first-child{margin-top:4px}
+.journal-entry{font-family:var(--script);font-style:italic;font-size:19px;background:#f7efdc;border:1px dashed var(--coast);border-radius:10px;padding:10px 16px;margin:6px 0 14px;color:#4a3524}
+.journal-entry p{margin:4px 0}
+.card{border-left:6px solid var(--lc);background:#fbf6ea;border-radius:0 10px 10px 0;padding:12px 16px;margin:12px 0}
+.card h4{margin:0 0 4px;font-size:18px}
+.card p{margin:8px 0;max-width:72ch}
+.figs{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 4px;align-items:flex-start}
+figure{margin:0;flex:1 1 230px;max-width:100%}
+figure[hidden]{display:none}
+figure img{max-width:100%;max-height:380px;border-radius:8px;display:block;background:#e9dfc8}
+figcaption{font-size:14px;color:var(--ink-soft);margin-top:4px;max-width:72ch}
+.zoom[hidden]{display:none}
+.zoom{display:block;padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px;max-width:100%}
+.zoom:hover img,.zoom:focus-visible img{outline:3px solid var(--gold-dk);outline-offset:2px}
+dialog.zoom-dlg{background:#1e130c;color:#fff;max-width:min(94vw,1000px);width:auto;padding:14px 14px 10px;text-align:center}
+#zoomImg{display:block;max-width:100%;max-height:80vh;margin:0 auto;border-radius:6px;cursor:zoom-out}
+#zoomCap{margin:10px 0 0;font-weight:700}
+.zoom-close{display:block;margin:0 0 10px auto;background:rgba(255,255,255,.18)}
+.readbar{border-radius:12px;background:var(--board);color:#fff;padding:14px 16px;margin-top:16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.readbar p{margin:0}
+.meter{height:10px;border-radius:5px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:6px;min-width:200px}
+.meter span{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.readbar .btn{background:var(--gold);color:var(--board);margin:0}
+.locknote{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--hl);font-weight:700;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.locknote .btn{margin:0;background:#fff;color:var(--ink)}
+.locked{border:2px dashed var(--line);border-radius:12px;padding:16px;color:var(--ink-soft);background:#fbf7ee}
+.act{border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:#fff}
+.act.done{border-color:var(--good)}
+.act.optional{border-style:dashed}
+.act-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.act-head h4{margin:0;font-size:18px}
+.badge{font-size:13px;font-weight:700;padding:2px 10px;border-radius:20px;background:#f1e7d0;color:var(--ink-soft)}
+.act.done .badge{background:var(--good);color:#fff}
+.act p{margin:8px 0;max-width:72ch}
+.row{display:grid;grid-template-columns:1fr minmax(170px,290px);gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.row:last-of-type{border-bottom:0}
+.row select{padding:8px;border-radius:8px;border:2px solid var(--line);background:#fff;width:100%}
+.row.ok select{border-color:var(--good);background:#ecf7ef}
+.row.bad select{border-color:var(--miss);background:#fbecea}
+.btn{background:var(--board);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn.alt{background:#f1e7d0;color:var(--ink)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.feedback{margin-top:8px;font-weight:700;min-height:1.4em}
+.feedback.good{color:var(--good)}
+.feedback.bad{color:var(--miss)}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--gold-dk)}
+.opt.ok{border-color:var(--good);background:#ecf7ef}
+.opt.bad{border-color:var(--miss);background:#fbecea}
+.order-list{list-style:none;padding:0;margin:8px 0}
+.order-list li{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}
+.order-list li.ok{border-color:var(--good);background:#ecf7ef}
+.order-list li.bad{border-color:var(--miss);background:#fbecea}
+.order-list li span{flex:1}
+.mv{border:0;background:#f1e7d0;border-radius:6px;width:34px;height:34px;cursor:pointer;font-weight:700}
+.video{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#3e2418;margin:8px 0}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btnrow .btn{margin-top:4px}
+.lab-part{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+.notes{display:flex;gap:4px;align-items:flex-end;height:46px;margin:8px 0 2px;padding:4px 6px;background:#fbf6ea;border-radius:8px}
+.notes i{flex:1;background:var(--line);border-radius:3px 3px 0 0;transition:background .1s}
+.notes i.lit{background:var(--gold)}
+.wfield{margin:12px 0}
+.wfield label{display:block;font-weight:700;margin-bottom:2px}
+.wfield .hint{display:block;font-size:14px;color:var(--ink-soft);margin-bottom:6px}
+.wfield textarea,.sa textarea{width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);resize:vertical}
+.wfield textarea:focus,.sa textarea:focus{border-color:var(--gold-dk);outline:none}
+.pick{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.pick label{flex:1 1 240px;border:2px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;background:#fff}
+.pick label.sel{border-color:var(--gold-dk);background:#fbf3df}
+.pick img{width:100%;height:160px;object-fit:cover;border-radius:6px;display:block;background:#e9dfc8}
+.pick span{display:block;font-weight:700;margin-top:6px}
+.pick input{margin-right:6px}
+
+/* Court performance (race) */
+.race{margin-top:18px;padding:16px;border-radius:12px;background:var(--board);color:#fff}
+.race p{margin:6px 0}
+.race .btn{background:var(--gold);color:var(--board);font-family:var(--display);font-weight:400;font-size:19px}
+.race .btn.alt{background:rgba(255,255,255,.15);color:#fff;font-family:var(--body);font-weight:700;font-size:16px}
+.road{position:relative;height:70px;border-radius:12px;margin:10px 0 14px;background:linear-gradient(180deg,#6a8f5a 0 55%,#a98b5b 55% 100%);overflow:hidden}
+.road::after{content:"";position:absolute;left:0;right:0;top:66%;height:4px;background:repeating-linear-gradient(90deg,#f3e3bd 0 18px,transparent 18px 34px)}
+.road .castle{position:absolute;right:8px;bottom:22px;width:46px;height:44px}
+.road .traveler{width:42px;height:42px;transform:translate(-50%,0);top:6px;transition:left 1.2s ease-in-out}
+.race-card{background:#fff;color:var(--ink);border-radius:10px;padding:12px 14px}
+.timer{height:14px;border-radius:7px;background:rgba(255,255,255,.2);overflow:hidden}
+.timer > div{height:100%;background:var(--gold);width:100%}
+.timer.low > div{background:#e0513f}
+.race-meta{display:flex;justify-content:space-between;font-size:14px;color:#ecdcc4;margin:6px 0 2px}
+.race-q{font-size:20px;font-weight:700;margin:4px 0}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--board);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.25);max-width:90vw}
+.sa{margin:16px 0}
+.sa label{display:block;margin-bottom:6px;max-width:72ch}
+.sa-count{margin:4px 0 0}
+
+/* Finish */
+table.results{border-collapse:collapse;width:100%;margin:10px 0}
+table.results th,table.results td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+table.results td.num,table.results th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.results tr.total td{font-weight:700;border-top:2px solid var(--ink)}
+.bigcode{font-family:var(--display);font-size:46px;color:var(--board);letter-spacing:10px;text-align:center;background:var(--gold);border-radius:12px;padding:4px;margin:10px 0}
+label.field{display:block;margin:10px 0}
+label.field input{display:block;width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);margin-top:4px}
+
+@media (max-width:900px){
+  .tour,.under{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .board{grid-template-columns:1fr}
+  .board .right{justify-content:flex-start}
+  .pin .lbl{font-size:13px}
+  .pin,.pin .seal{width:34px;height:34px;font-size:18px}
+  .row{grid-template-columns:1fr}
+  .dlg-body{padding:14px 14px 22px}
+}
+@media (prefers-reduced-motion: reduce){ .traveler{transition:none} }
+@media print{ body{background:#fff} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="board">
+    <div>
+      <h1>Dowland’s European Tour</h1>
+      <p class="sub">The Renaissance, Part 2: Looking Closely, Laughing Loudly, and Dancing at Court. Travel with the lute player John Dowland to five cities in any order. Each city you finish restrings one pair of his lute strings and reveals one letter of the secret code.</p>
+    </div>
+    <div class="right">
+      <div class="stat"><b id="citiesDone">0/5</b><span>cities finished</span></div>
+      <div class="lute-badge" aria-hidden="true" id="luteBadge"></div>
+      <div>
+        <div class="code" aria-label="Secret code">
+          <i data-slot="0">?</i><i data-slot="1">?</i><i data-slot="2">?</i><i data-slot="3">?</i><i data-slot="4">?</i>
+        </div>
+        <div class="stat"><span>secret code</span></div>
+      </div>
+      <button class="results-btn" id="saBtn" hidden>Home to London</button>
+      <button class="results-btn" id="resultsBtn" hidden>See my results</button>
+    </div>
+    <p class="traveler-name" id="travelerLine"></p>
+  </header>
+
+  <div class="tour">
+    <section class="mapbox" id="mapbox" aria-label="Map of Dowland’s tour"><svg class="map" viewBox="0 0 1000 967" role="img" aria-label="Map of Europe showing Dowland’s route from London to Paris, Venice, Florence, Nuremberg, Copenhagen, and back to London">
+<defs><pattern id="paper" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#9c8a62" opacity=".18"/></pattern></defs>
+<rect width="1000" height="967" fill="#C9D8D2"/><path class="hatch" d="M60,150 q12,-7 24,0 t24,0 t24,0"/><path class="hatch" d="M120,620 q12,-7 24,0 t24,0 t24,0"/><path class="hatch" d="M40,800 q12,-7 24,0 t24,0 t24,0"/><path class="hatch" d="M180,260 q12,-7 24,0 t24,0 t24,0"/><path class="hatch" d="M470,120 q12,-7 24,0 t24,0 t24,0"/><path class="hatch" d="M600,330 q12,-7 24,0 t24,0 t24,0"/><path class="hatch" d="M80,470 q12,-7 24,0 t24,0 t24,0"/><path class="hatch" d="M850,930 q12,-7 24,0 t24,0 t24,0"/><path class="hatch" d="M560,940 q12,-7 24,0 t24,0 t24,0"/><path class="hatch" d="M260,900 q12,-7 24,0 t24,0 t24,0"/><path class="hatch" d="M930,330 q12,-7 24,0 t24,0 t24,0"/><path class="hatch" d="M40,320 q12,-7 24,0 t24,0 t24,0"/>
+<path class="land" d="M996.6,1019.5 993.5,993.0 996.6,955.1 1001.4,937.9 995.4,929.1 995.4,929.1 987.9,924.8 977.9,906.7 962.5,895.7 962.5,895.7 928.9,875.1 908.2,855.1 875.5,838.6 845.5,797.7 852.7,793.5 836.4,770.2 835.8,751.4 812.8,742.6 801.9,766.6 791.3,748.0 792.1,728.7 793.4,727.8 801.3,722.8 772.9,714.7 743.9,734.4 745.9,762.0 741.5,777.8 753.2,806.1 786.7,834.1 804.6,880.0 844.4,924.8 872.4,924.5 881.1,936.8 871.0,947.8 903.0,967.9 929.3,984.7 959.9,1013.7 963.0,1022.3 940.4,1022.3 937.1,1018.0 906.1,1008.9 900.4,1022.3 838.6,1022.3 828.7,999.9 805.7,989.8 790.3,967.4 763.9,963.8 736.0,938.7 703.3,902.6 679.0,870.6 667.9,815.6 650.1,809.2 621.0,790.8 604.6,798.4 584.0,824.1 569.1,828.2 536.8,859.6 466.3,844.6 414.3,862.6 410.2,896.0 412.1,928.3 378.3,965.3 332.5,977.1 329.3,995.8 310.4,1022.3 -16.5,1022.3 -9.6,991.2 -10.4,967.6 -17.5,947.7 -19.1,929.0 -17.3,889.4 -31.9,865.3 18.6,825.2 62.3,835.2 110.3,834.9 148.3,844.3 177.9,841.4 235.7,843.3 254.1,809.9 260.9,699.2 224.1,640.9 197.7,612.8 143.2,591.5 139.6,550.9 185.9,538.9 245.8,553.1 234.5,490.3 268.2,514.1 351.4,470.8 362.1,425.2 393.3,414.0 422.0,403.1 422.0,403.1 440.4,387.8 471.6,306.0 520.5,282.8 550.2,284.4 557.2,272.6 587.0,269.6 593.6,281.8 617.9,254.4 609.7,233.6 608.1,202.1 593.6,171.3 592.5,114.5 598.4,99.5 608.7,82.8 640.2,79.3 652.7,64.0 681.4,48.3 680.2,76.9 669.6,95.0 673.9,110.6 693.3,119.0 684.6,139.9 673.9,133.9 648.2,173.9 657.9,201.0 658.6,222.4 694.6,235.4 694.3,255.1 730.6,244.7 750.7,229.4 791.0,251.4 807.8,269.1 832.2,252.8 888.0,227.1 933.0,208.3 968.6,217.7 971.3,231.2 1005.7,231.9 1013.9,207.5 1035.7,199.5 1035.7,1022.3 999.6,1022.3 996.6,1019.5ZM941.8,-19.7 904.6,-6.7 891.0,86.6 870.7,138.7 827.4,133.3 807.2,177.4 765.8,179.9 754.5,127.4 724.6,64.4 697.4,-14.2 673.4,-48.3 602.9,15.9 555.3,29.0 505.9,0.7 493.9,-55.6 960.5,-55.6 941.8,-19.7ZM63.1,190.4 101.4,224.8 82.2,262.9 88.1,302.6 61.1,352.3 -2.2,385.1 -35.7,379.5 -35.7,342.5 -23.8,318.7 -35.7,282.6 -35.7,256.1 6.1,218.7 33.1,192.7 63.1,190.4ZM614.6,983.4 632.5,966.2 653.9,1005.7 652.8,1022.3 603.4,1022.3 603.2,1012.4 595.0,980.7 614.6,983.4ZM633.2,956.8 617.0,945.5 608.7,908.1 615.9,887.4 638.9,866.2 645.0,913.8 633.2,956.8ZM104.1,182.7 102.0,129.2 83.9,100.8 96.9,43.4 124.6,-1.7 153.2,2.7 196.2,-1.9 158.1,58.2 194.5,50.6 233.6,50.8 224.3,96.1 192.2,145.9 229.1,149.5 231.9,155.3 263.8,220.9 288.2,229.8 310.2,293.1 320.4,315.0 363.6,325.6 359.3,361.2 341.1,377.4 355.4,406.2 323.2,435.3 275.4,434.8 214.6,450.0 198.0,439.1 174.4,465.1 141.3,458.8 116.2,480.1 97.3,469.0 149.6,410.6 181.6,398.6 181.3,398.6 125.6,389.3 115.5,367.2 152.8,350.0 133.2,320.0 140.0,283.6 193.1,288.7 193.1,288.7 198.4,256.4 174.5,222.2 173.9,221.4 130.6,211.6 122.1,196.6 135.0,171.8 123.3,156.5 104.1,182.7ZM693.0,156.7 745.4,138.3 756.8,166.1 735.4,211.1 698.0,179.7 693.0,156.7Z"/><path d="M996.6,1019.5 993.5,993.0 996.6,955.1 1001.4,937.9 995.4,929.1 995.4,929.1 987.9,924.8 977.9,906.7 962.5,895.7 962.5,895.7 928.9,875.1 908.2,855.1 875.5,838.6 845.5,797.7 852.7,793.5 836.4,770.2 835.8,751.4 812.8,742.6 801.9,766.6 791.3,748.0 792.1,728.7 793.4,727.8 801.3,722.8 772.9,714.7 743.9,734.4 745.9,762.0 741.5,777.8 753.2,806.1 786.7,834.1 804.6,880.0 844.4,924.8 872.4,924.5 881.1,936.8 871.0,947.8 903.0,967.9 929.3,984.7 959.9,1013.7 963.0,1022.3 940.4,1022.3 937.1,1018.0 906.1,1008.9 900.4,1022.3 838.6,1022.3 828.7,999.9 805.7,989.8 790.3,967.4 763.9,963.8 736.0,938.7 703.3,902.6 679.0,870.6 667.9,815.6 650.1,809.2 621.0,790.8 604.6,798.4 584.0,824.1 569.1,828.2 536.8,859.6 466.3,844.6 414.3,862.6 410.2,896.0 412.1,928.3 378.3,965.3 332.5,977.1 329.3,995.8 310.4,1022.3 -16.5,1022.3 -9.6,991.2 -10.4,967.6 -17.5,947.7 -19.1,929.0 -17.3,889.4 -31.9,865.3 18.6,825.2 62.3,835.2 110.3,834.9 148.3,844.3 177.9,841.4 235.7,843.3 254.1,809.9 260.9,699.2 224.1,640.9 197.7,612.8 143.2,591.5 139.6,550.9 185.9,538.9 245.8,553.1 234.5,490.3 268.2,514.1 351.4,470.8 362.1,425.2 393.3,414.0 422.0,403.1 422.0,403.1 440.4,387.8 471.6,306.0 520.5,282.8 550.2,284.4 557.2,272.6 587.0,269.6 593.6,281.8 617.9,254.4 609.7,233.6 608.1,202.1 593.6,171.3 592.5,114.5 598.4,99.5 608.7,82.8 640.2,79.3 652.7,64.0 681.4,48.3 680.2,76.9 669.6,95.0 673.9,110.6 693.3,119.0 684.6,139.9 673.9,133.9 648.2,173.9 657.9,201.0 658.6,222.4 694.6,235.4 694.3,255.1 730.6,244.7 750.7,229.4 791.0,251.4 807.8,269.1 832.2,252.8 888.0,227.1 933.0,208.3 968.6,217.7 971.3,231.2 1005.7,231.9 1013.9,207.5 1035.7,199.5 1035.7,1022.3 999.6,1022.3 996.6,1019.5ZM941.8,-19.7 904.6,-6.7 891.0,86.6 870.7,138.7 827.4,133.3 807.2,177.4 765.8,179.9 754.5,127.4 724.6,64.4 697.4,-14.2 673.4,-48.3 602.9,15.9 555.3,29.0 505.9,0.7 493.9,-55.6 960.5,-55.6 941.8,-19.7ZM63.1,190.4 101.4,224.8 82.2,262.9 88.1,302.6 61.1,352.3 -2.2,385.1 -35.7,379.5 -35.7,342.5 -23.8,318.7 -35.7,282.6 -35.7,256.1 6.1,218.7 33.1,192.7 63.1,190.4ZM614.6,983.4 632.5,966.2 653.9,1005.7 652.8,1022.3 603.4,1022.3 603.2,1012.4 595.0,980.7 614.6,983.4ZM633.2,956.8 617.0,945.5 608.7,908.1 615.9,887.4 638.9,866.2 645.0,913.8 633.2,956.8ZM104.1,182.7 102.0,129.2 83.9,100.8 96.9,43.4 124.6,-1.7 153.2,2.7 196.2,-1.9 158.1,58.2 194.5,50.6 233.6,50.8 224.3,96.1 192.2,145.9 229.1,149.5 231.9,155.3 263.8,220.9 288.2,229.8 310.2,293.1 320.4,315.0 363.6,325.6 359.3,361.2 341.1,377.4 355.4,406.2 323.2,435.3 275.4,434.8 214.6,450.0 198.0,439.1 174.4,465.1 141.3,458.8 116.2,480.1 97.3,469.0 149.6,410.6 181.6,398.6 181.3,398.6 125.6,389.3 115.5,367.2 152.8,350.0 133.2,320.0 140.0,283.6 193.1,288.7 193.1,288.7 198.4,256.4 174.5,222.2 173.9,221.4 130.6,211.6 122.1,196.6 135.0,171.8 123.3,156.5 104.1,182.7ZM693.0,156.7 745.4,138.3 756.8,166.1 735.4,211.1 698.0,179.7 693.0,156.7Z" fill="url(#paper)"/>
+<text class="region" x="250.0" y="322.3" >ENGLAND</text><text class="region" x="382.1" y="666.7" >FRANCE</text><text class="region" x="671.4" y="411.2" >HOLY ROMAN EMPIRE</text><text class="region" x="632.1" y="122.2" >DENMARK</text><text class="region" x="775.0" y="889.0" >ITALY</text>
+<text class="seaname" x="428.6" y="155.6" >North Sea</text><text class="seaname" x="82.1" y="672.3" >Atlantic Ocean</text><text class="seaname" x="860.7" y="850.1" >Adriatic</text>
+<path class="leg" data-to="paris" d="M298.9,393.9 Q317,483 387.5,541.2"/><path class="leg" data-to="venice" d="M387.5,541.2 Q532,700 743.9,731.2"/><path class="leg" data-to="florence" d="M743.9,731.2 Q708,771 705.4,824.0"/><path class="leg" data-to="nuremberg" d="M705.4,824.0 Q560,700 699.3,508.4"/><path class="leg" data-to="copenhagen" d="M699.3,508.4 Q788,345 752.5,162.2"/><path class="leg" data-to="london" d="M752.5,162.2 Q520,200 298.9,393.9"/>
+<g transform="translate(298.9,393.9)"><rect class="home" x="-11" y="-11" width="22" height="22" rx="3" transform="rotate(45)"/><circle r="4" fill="#D9A93C"/></g>
+<text class="homelbl" x="280.9" y="433.9" text-anchor="middle">London</text>
+<g transform="translate(70,70)" opacity=".8"><circle r="44" fill="none" stroke="#6B5232" stroke-width="1.5"/><circle r="36" fill="none" stroke="#6B5232" stroke-width=".8"/>
+<path d="M0,-50 L8,0 L0,50 L-8,0Z" fill="#6B5232"/><path d="M-50,0 L0,-8 L50,0 L0,8Z" fill="#b59a6a"/><path d="M0,-50 L8,0 L0,0Z" fill="#D9A93C"/>
+<text y="-55" text-anchor="middle" font-family="IM Fell English SC,Georgia,serif" font-size="18" fill="#6B5232">N</text></g>
+<text x="980" y="947" text-anchor="end" font-family="IM Fell English,Georgia,serif" font-style="italic" font-size="20" fill="#6B5232">The travels of Mr. John Dowland, lutenist</text>
+</svg></section>
+    <section class="journal">
+      <h2>The five cities</h2>
+      <p class="small" style="margin:0 0 4px">Tap a city on the map or in this list. You can visit them in any order.</p>
+      <div id="stopList"></div>
+    </section>
+  </div>
+
+  <div class="under">
+    <section class="panel">
+      <h2>How the tour works</h2>
+      <ol>
+        <li>Open a city and read every card. The activities open when you finish reading.</li>
+        <li>Finish every “Try it” activity in the city. A wrong answer sends you to reread the <mark>highlighted</mark> part of the notes before you can try again. Some activities use sound, so turn your sound on or use headphones.</li>
+        <li>Play for the court: answer 3 questions in a row, 20 seconds each. A wrong answer is a broken string: you go back to reread the <mark>highlighted</mark> part, then play again with new questions.</li>
+        <li>When all five cities are done, travel home to London: answer four short questions in your own words. Your report downloads as a PDF to upload to Canvas.</li>
+      </ol>
+      <p class="small">Your progress saves on this device. <button class="linkish" id="resetBtn">Start over</button></p>
+    </section>
+    <section class="panel">
+      <h2>Words to know</h2>
+      <dl class="words" id="words"></dl>
+    </section>
+  </div>
+</div>
+
+<dialog id="signin" style="--lc:var(--board)">
+  <form method="dialog" id="signinForm">
+    <div class="dlg-head"><h2>Join the tour</h2></div>
+    <div class="dlg-body">
+      <p>It is the 1590s. John Dowland, the most famous lute player in England, has just been turned down for a job at Queen Elizabeth I’s court. So he packs his lute and travels across Europe. You are coming with him!</p>
+      <p>In five cities you will look closely at art, laugh at masked comedians, learn the dances of the royal courts, and hear how Renaissance music works.</p>
+      <label class="field">Your first and last name<input id="nameIn" required autocomplete="name"></label>
+      <button class="btn" value="go">Set out from London</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="laneDlg">
+  <div class="dlg-top">
+    <div class="dlg-head"><h2 id="laneTitle"></h2><button class="close" id="laneClose">Back to the map</button></div>
+    <button class="pill" id="pill" hidden></button>
+  </div>
+  <div class="dlg-body" id="laneBody"></div>
+</dialog>
+
+<dialog id="saDlg" style="--lc:var(--board)">
+  <div class="dlg-head"><h2>Home to London: short answers</h2><button class="close" id="saClose">Save and close</button></div>
+  <div class="dlg-body" id="saBody"></div>
+</dialog>
+
+<dialog id="wallDlg" style="--lc:var(--board)">
+  <div class="dlg-head"><h2>Welcome home to London!</h2><button class="close" id="wallClose">Close</button></div>
+  <div class="dlg-body" id="wallBody"></div>
+</dialog>
+
+<dialog id="zoomDlg" class="zoom-dlg" aria-label="Enlarged picture">
+  <button class="close zoom-close" id="zoomClose">Close ✕</button>
+  <img id="zoomImg" alt="">
+  <p id="zoomCap"></p>
+</dialog>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+/* ================= CONTENT ================= */
+const CODE = "TEARS";
+const RACE_SECONDS = 20;
+const RACE_LEN = 3;
+const SA_MIN = 10;
+const CITY_XY = {"london": [298.9, 393.9], "paris": [387.5, 541.2], "nuremberg": [699.3, 508.4], "florence": [705.4, 824.0], "venice": [743.9, 731.2], "copenhagen": [752.5, 162.2], "oxford": [258.6, 380.6]};
+const MAP_W = 1000, MAP_H = 967;
+const SHORT = [
+  {q:"Commedia dell’arte characters are still around today in a new form. Think of a TV show, movie, or cartoon character who acts like Arlecchino, Pantalone, or Il Capitano. What do they have in common?", start:"The character … acts like … because both…"},
+  {q:"Word painting: imagine a song with the words “my tears fall down.” How could a composer make the music act out those words?", start:"The composer could make the melody…"},
+  {q:"In your own words, what is the difference between a strophic song and a through-composed song?", start:"A strophic song… A through-composed song…"},
+  {q:"Which court dance would you most like to try: the pavane, the galliard, or the volta? Explain why.", start:"I would most like to try the … because…"}
+];
+
+const WORDS = [
+  ["Renaissance","A time in Europe, about 1400 to 1600, when people revived the ideas of ancient Greece and Rome."],
+  ["Humanism","The belief that people and life on earth are worth studying and celebrating."],
+  ["Patron","A wealthy person or family who pays artists to make work."],
+  ["Sacred / Secular","Sacred means religious, made for church. Secular means everyday, made for life outside church."],
+  ["Polyphony","Music where several melodies are sung or played at the same time."],
+  ["Linear perspective","A drawing method that makes a flat picture look deep and three-dimensional."],
+  ["Visual analysis","A careful way of looking at art in four steps: describe, analyze, interpret, evaluate."],
+  ["Commedia dell’arte","Italian improvised comedy performed by traveling actors with masks and stock characters."],
+  ["Improvisation","Making up words or actions on the spot, without a script."],
+  ["Stock character","A familiar character type that audiences recognize right away."],
+  ["Pavane / Galliard","A slow, stately court dance / a lively court dance with leaps."],
+  ["Word painting","Music that imitates the meaning of the words being sung."],
+  ["Lute","A plucked string instrument with a pear-shaped body and rounded back, popular in the Renaissance."],
+  ["Lutenist","A person who plays the lute."],
+  ["Virtuoso","A performer with amazing skill."],
+  ["Prodigy","A young person with extraordinary talent."],
+  ["Tablature","A way of writing music that shows finger positions instead of notes on a staff."],
+  ["Ayre (lute song)","A song for solo voice accompanied by the lute."],
+  ["Strophic","A song that repeats the same music for every verse."],
+  ["Through-composed","A song where the music keeps changing to follow the words."],
+  ["Dissonance","Notes that clash and sound tense or unsettled."],
+  ["Melancholy","A deep, thoughtful sadness."]
+];
+
+/* Each stop: cards (paragraph ids are stopid-card-paragraph), activities, and a question bank.
+   Bank entry: [question, correct answer, [3 wrong answers], [card, paragraph] where the answer is] */
+const LANES = [
+{
+  id:"paris", lane:1, letter:"T", color:"#8E3B5B", dark:"#6E2A44", city:"Paris", lbl:"left",
+  title:"Dancing at Court", subject:"Dance",
+  desc:"Pavane, galliard, and volta: the dances of the royal courts.",
+  journal:["Paris, 1580. I am about seventeen years old, and I have come to France to serve Sir Henry Cobham, England’s ambassador. At the French court the musicians play every evening, and the nobles dance!"],
+  cards:[
+    {h:"Dancing was a social skill", p:[
+      "At Renaissance royal courts, dancing was an important social skill. Nobles were expected to dance well because it showed good manners, grace, and high status.",
+      "Professional dancing masters taught the steps, and some wrote instruction books. One of the most famous, <em>Orchésographie</em>, was published in France in 1589. Its author, Thoinot Arbeau, wrote it as a conversation between a dancing master and his student, and he printed the dance steps right next to the music."
+    ], imgs:[{file:"Arbeau 1589.jpg", alt:"Old printed title page of the dance book Orchésographie", cap:"The title page of Orchésographie by Thoinot Arbeau (France, 1589)."}]},
+    {h:"Three popular court dances", p:[
+      "<strong>Pavane:</strong> a slow, stately dance where couples walked gracefully in a procession, perfect for showing off fine clothing. Its music has a slow, even beat in two.",
+      "<strong>Galliard:</strong> a lively, energetic dance full of hops, kicks, and leaps. Its music has a quick beat in three. Queen Elizabeth I of England was said to love it. Musicians often played a lively galliard right after a slow pavane, so the two dances made a pair.",
+      "<strong>Volta:</strong> a daring dance where the man lifted his partner into the air as they turned. <em>Volta</em> means “turn” in Italian."
+    ], imgs:[{file:"Robert Dudley Elizabeth Dancing.jpg", alt:"Painting of a richly dressed couple at court; the man lifts the woman as they turn, while musicians and courtiers watch", cap:"Visual art connection: a painting at Penshurst Place, England (about 1580), of a couple dancing the volta. For a long time people believed it showed Queen Elizabeth I. Look at the man lifting his partner as they turn."}]},
+    {h:"Where ballet began", p:[
+      "Remember the origins of ballet? These elegant court dances are where ballet began. The graceful posture, careful footwork, and dancing masters of the Renaissance courts grew into ballet in the next century."
+    ]}
+  ],
+  acts:[
+    {type:"match", title:"Try it: match the dance words", max:5,
+      intro:"Choose the best description for each word.",
+      options:["A slow, stately procession of couples","A lively dance full of hops, kicks, and leaps","The man lifts his partner into the air as they turn","A dance instruction book published in France in 1589","A teacher who taught nobles the steps"],
+      items:[
+        ["Pavane","A slow, stately procession of couples",[1,0]],
+        ["Galliard","A lively dance full of hops, kicks, and leaps",[1,1]],
+        ["Volta","The man lifts his partner into the air as they turn",[1,2]],
+        ["Orchésographie","A dance instruction book published in France in 1589",[0,1]],
+        ["Dancing master","A teacher who taught nobles the steps",[0,1]]
+      ]},
+    {type:"listen", title:"Try it: name that dance", max:2,
+      intro:"Turn your sound on. A tabor (a small drum) and a pipe are playing for the dancers. First hear one pavane and one galliard. Then listen to two mystery dances and decide which is which.",
+      demo:[["▶ Play: a pavane (slow, in two)","pavane1"],["▶ Play: a galliard (quick, in three)","galliard1"]],
+      choices:["Pavane","Galliard"],
+      myst:[
+        {tune:"galliard2", ans:"Galliard", ref:[1,1], note:"Quick, bouncy, and counted in three: get ready to leap!"},
+        {tune:"pavane2", ans:"Pavane", ref:[1,0], note:"Slow and even, counted in two: perfect for walking in a procession."}
+      ]}
+  ],
+  video:[{yt:"45PBlB-nrH4", title:"How to Dance Through Time: The Majesty of Renaissance Dance", mins:3}],
+  bank:[
+    ["Why were nobles expected to dance well?","It showed good manners, grace, and high status",["It was their only exercise","The law said everyone must dance","Dancing was how they earned money"],[0,0]],
+    ["Who taught the nobles the steps?","Professional dancing masters",["Their servants","Traveling actors","Church choirs"],[0,1]],
+    ["What is Orchésographie?","A famous dance instruction book from France (1589)",["A slow court dance","An Italian comedy","A kind of lute"],[0,1]],
+    ["Which dance was a slow, stately procession of couples?","The pavane",["The galliard","The volta","The jig"],[1,0]],
+    ["Why was the pavane perfect for showing off fine clothing?","Couples walked slowly and gracefully in a procession",["Dancers spun very fast","It was danced outside in the sun","Dancers changed clothes during it"],[1,0]],
+    ["Which dance was full of hops, kicks, and leaps?","The galliard",["The pavane","The minuet","The waltz"],[1,1]],
+    ["Which queen was said to love the galliard?","Queen Elizabeth I of England",["Queen Victoria","Marie Antoinette","Queen Isabella of Spain"],[1,1]],
+    ["In which dance did the man lift his partner into the air as they turned?","The volta",["The pavane","The galliard","The branle"],[1,2]],
+    ["What does the Italian word “volta” mean?","Turn",["Jump","Bow","Walk"],[1,2]],
+    ["Renaissance court dances later grew into which art form?","Ballet",["Opera","Tap dance","Hip-hop"],[2,0]]
+  ]
+},
+{
+  id:"venice", lane:2, letter:"E", color:"#A2453A", dark:"#7E2F26", city:"Venice", lbl:"right",
+  title:"Laughing Loudly: Commedia dell’arte", subject:"Theatre",
+  desc:"Masks, stock characters, and comedy made up on the spot.",
+  journal:["Venice, 1595. What a city: canals instead of streets! In the crowded squares, a troupe of masked actors has set up a stage. The crowd is roaring with laughter."],
+  cards:[
+    {h:"Comedy of the profession", p:[
+      "Commedia dell’arte was a lively form of comedy that began in Italy in the 1500s. Its name means “comedy of the profession,” because it was performed by professional actors who traveled from town to town.",
+      "They set up stages in town squares and performed for crowds of everyday people."
+    ]},
+    {h:"What made commedia special", p:[
+      "<strong>Improvisation:</strong> actors didn’t use full scripts. They followed a basic plot outline and made up the dialogue as they went.",
+      "<strong>Stock characters:</strong> the same familiar characters appeared in every show, so audiences knew them instantly.",
+      "<strong>Masks:</strong> most characters wore leather half-masks that showed their personality at a glance.",
+      "<strong>Lazzi:</strong> rehearsed comic bits, like slapstick tricks, chases, and silly physical jokes, that actors could drop into any scene.",
+      "<strong>Women performers:</strong> unlike in England, where only men acted, women performed in commedia troupes."
+    ]},
+    {h:"Some famous stock characters", p:[
+      "<strong>Arlecchino (Harlequin):</strong> a clever, acrobatic, always-hungry servant in a patchwork costume.",
+      "<strong>Pantalone:</strong> a greedy, stingy old merchant. He was usually a merchant from Venice!",
+      "<strong>Il Dottore:</strong> a “doctor” who thinks he knows everything but is usually wrong.",
+      "<strong>Il Capitano:</strong> a boastful soldier who brags about his bravery but runs from danger.",
+      "<strong>The Innamorati:</strong> the young lovers, who wore no masks."
+    ], imgs:[{file:"Commedia dell'arte - troupe Gelosi.JPG", alt:"Painting of costumed actors performing on an outdoor stage, some wearing masks, with a crowd watching", cap:"Visual art connection: a commedia troupe performing, painted about 1580 (Musée Carnavalet, Paris). It may show the famous Gelosi company. Can you spot the masks and the young lovers?"}]},
+    {h:"Commedia today", p:[
+      "Commedia dell’arte influenced playwrights like Shakespeare and Molière. Its spirit lives on today in sitcoms, cartoons, and improv comedy, which still use stock characters and physical humor."
+    ]}
+  ],
+  acts:[
+    {type:"match", title:"Try it: meet the stock characters", max:5,
+      intro:"Match each character to the right description.",
+      options:["A clever, acrobatic, always-hungry servant","A greedy, stingy old merchant","A “doctor” who thinks he knows everything","A boastful soldier who runs from danger","The young lovers, who wore no masks"],
+      items:[
+        ["Arlecchino","A clever, acrobatic, always-hungry servant",[2,0]],
+        ["Pantalone","A greedy, stingy old merchant",[2,1]],
+        ["Il Dottore","A “doctor” who thinks he knows everything",[2,2]],
+        ["Il Capitano","A boastful soldier who runs from danger",[2,3]],
+        ["The Innamorati","The young lovers, who wore no masks",[2,4]]
+      ]},
+    {type:"mc", title:"Try it: what’s happening on stage?", max:1, ref:[1,3],
+      q:"In the middle of a scene, Arlecchino suddenly starts a silly chase around the stage that the actors practiced before the show. What is this rehearsed comic bit called?",
+      o:["Lazzi","Improvisation","A stock character","A mask"], a:0,
+      after:"Lazzi were rehearsed comic bits that actors could drop into any scene."}
+  ],
+  video:[{yt:"OKY7uKg72Ik", start:4, title:"Commedia Dell’Arte Explained | Masks, Mayhem & Comedy", mins:3}],
+  bank:[
+    ["What does “commedia dell’arte” mean?","Comedy of the profession",["Comedy of the masks","Theater of the king","Play of the church"],[0,0]],
+    ["In which country did commedia dell’arte begin?","Italy",["England","France","Spain"],[0,0]],
+    ["Where did commedia troupes usually perform?","On stages set up in town squares",["Only in royal palaces","Only inside churches","In large indoor opera houses"],[0,1]],
+    ["Commedia actors followed a plot outline and made up the dialogue. This is called…","improvisation",["polyphony","a stock character","word painting"],[1,0]],
+    ["Why did audiences know the characters instantly?","The same stock characters appeared in every show",["The actors wore name tags","A narrator introduced everyone","The characters were real people from town"],[1,1]],
+    ["What were most commedia masks made of?","Leather",["Gold","Glass","Paper"],[1,2]],
+    ["What were lazzi?","Rehearsed comic bits like slapstick tricks and chases",["Songs for the lute","Love letters between the characters","Painted stage backdrops"],[1,3]],
+    ["How was commedia different from theater in England?","Women performed in commedia troupes",["Commedia had no audience","Commedia used only puppets","Commedia was performed only at night"],[1,4]],
+    ["Which character is a clever, acrobatic, always-hungry servant?","Arlecchino",["Pantalone","Il Dottore","Il Capitano"],[2,0]],
+    ["Which character is a greedy, stingy old merchant?","Pantalone",["Arlecchino","Il Capitano","The Innamorati"],[2,1]],
+    ["Which character brags about his bravery but runs from danger?","Il Capitano",["Il Dottore","Arlecchino","Pantalone"],[2,3]],
+    ["Which characters wore no masks?","The Innamorati (the young lovers)",["Arlecchino and Pantalone","Il Dottore","Il Capitano"],[2,4]],
+    ["Which playwrights were influenced by commedia dell’arte?","Shakespeare and Molière",["Homer and Sophocles","Mozart and Haydn","Dowland and Janequin"],[3,0]]
+  ]
+},
+{
+  id:"florence", lane:3, letter:"A", color:"#9A7420", dark:"#7A5A12", city:"Florence", lbl:"left",
+  title:"Looking Closely: Visual Analysis", subject:"Art",
+  desc:"Describe, analyze, interpret, evaluate: how to look at a painting.",
+  journal:["Florence, 1595. This is the city of painters and sculptors. About ninety years ago, Leonardo da Vinci began a portrait here that people still talk about: the <em>Mona Lisa</em>."],
+  cards:[
+    {h:"How to do a visual analysis", p:[
+      "A visual analysis is a careful way of looking at art and explaining what you see. Instead of just saying “I like it,” you look closely and support your ideas with evidence from the artwork. Follow these four steps:",
+      "<strong>1. Describe:</strong> What do you see? List the subject, people, objects, colors, and setting, without giving opinions yet.",
+      "<strong>2. Analyze:</strong> How is it made? Look at the elements of art (line, shape, color, value, texture, space, form) and the principles of design (balance, contrast, emphasis, movement, pattern, proportion, unity). Where does your eye go first, and why?",
+      "<strong>3. Interpret:</strong> What does it mean? What mood, message, or story is the artist sharing?",
+      "<strong>4. Evaluate:</strong> Is the artwork successful? Explain your opinion using what you noticed in the first three steps."
+    ]},
+    {h:"Why is the Mona Lisa so famous?", p:[
+      "Leonardo da Vinci began the <em>Mona Lisa</em> in Florence around 1503. It is a portrait of Lisa Gherardini, the wife of a Florentine silk merchant. Today it hangs in the Louvre museum in Paris.",
+      "Leonardo blended his colors so softly that there are almost no hard outlines. This technique is called <strong>sfumato</strong>, from the Italian word for “smoke.” It makes her face look soft and alive.",
+      "Remember the heist in Part 1? In 1911 the real <em>Mona Lisa</em> was stolen from the Louvre and was missing for more than two years. Newspapers around the world covered the story, and the painting became even more famous."
+    ], imgs:[{file:"Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg", alt:"The Mona Lisa: a woman with folded hands and a slight smile, sitting in front of a misty landscape", cap:"Leonardo da Vinci, Mona Lisa (begun about 1503), Louvre Museum, Paris. Tap the picture to look closely.", zoom:true}]}
+  ],
+  acts:[
+    {type:"match", title:"Try it: which step is it?", max:4,
+      intro:"Four students wrote about the Mona Lisa. Which step of a visual analysis is each sentence?",
+      options:["Describe","Analyze","Interpret","Evaluate"],
+      items:[
+        ["“A woman with folded hands sits in front of a landscape with a winding road, a bridge, and misty mountains.”","Describe",[0,1]],
+        ["“Her face and hands are the lightest parts of the painting, so my eye goes there first.”","Analyze",[0,2]],
+        ["“Her small smile makes her seem calm but mysterious, like she knows a secret.”","Interpret",[0,3]],
+        ["“I think the painting is successful because the soft sfumato and the mysterious smile make her look alive.”","Evaluate",[0,4]]
+      ]},
+    {type:"write", title:"Try it: your own visual analysis", ref:[0,0], min:6,
+      intro:"Choose one Renaissance painting below (or one from the video). Tap the picture to look closely. Then write one or two sentences for each of the four steps.",
+      choices:[
+        {name:"The School of Athens by Raphael (1509–1511)", file:"La scuola di Atene.jpg", alt:"Raphael’s School of Athens: many ancient thinkers gathered in a huge hall with arches"},
+        {name:"The Last Supper by Leonardo da Vinci (about 1495–1498)", file:"Leonardo da Vinci - The Last Supper high res.jpg", alt:"Leonardo’s Last Supper: Jesus and twelve apostles seated along a long table"},
+        {name:"Another Renaissance artwork from the video", file:null}
+      ],
+      fields:[
+        ["Describe","What do you see? People, objects, colors, setting. No opinions yet."],
+        ["Analyze","Which elements of art and principles of design do you notice? Where does your eye go first, and why?"],
+        ["Interpret","What mood, message, or story is the artist sharing?"],
+        ["Evaluate","Is it successful? Give a reason from your first three steps."]
+      ]}
+  ],
+  video:[{yt:"yRK_uCMwZPY", title:"Why is the Mona Lisa so famous?", mins:6},{yt:"3QXHsM00_Yk", title:"How to Do a Visual Analysis", mins:4}],
+  bank:[
+    ["What is a visual analysis?","A careful way of looking at art and explaining what you see with evidence",["Saying “I like it” or “I don’t like it”","Copying a painting exactly","Guessing how much a painting costs"],[0,0]],
+    ["What are the four steps of a visual analysis, in order?","Describe, analyze, interpret, evaluate",["Analyze, describe, evaluate, interpret","Interpret, describe, analyze, evaluate","Evaluate, interpret, analyze, describe"],[0,0]],
+    ["In which step do you list what you see without giving opinions?","Describe",["Analyze","Interpret","Evaluate"],[0,1]],
+    ["In which step do you look at the elements of art and principles of design?","Analyze",["Describe","Interpret","Evaluate"],[0,2]],
+    ["“Where does your eye go first, and why?” belongs to which step?","Analyze",["Describe","Interpret","Evaluate"],[0,2]],
+    ["Which of these is a principle of design?","Balance",["Texture","Color","Line"],[0,2]],
+    ["In which step do you explain the mood, message, or story?","Interpret",["Describe","Analyze","Evaluate"],[0,3]],
+    ["In which step do you decide whether the artwork is successful?","Evaluate",["Describe","Analyze","Interpret"],[0,4]],
+    ["Who painted the Mona Lisa?","Leonardo da Vinci",["Raphael","Michelangelo","John Dowland"],[1,0]],
+    ["Where does the Mona Lisa hang today?","The Louvre museum in Paris",["A church in Florence","Buckingham Palace in London","The Vatican in Rome"],[1,0]],
+    ["What is sfumato?","Blending colors so softly that there are almost no hard outlines",["Painting on wet plaster","Using only black and white","Gluing paper onto a painting"],[1,1]],
+    ["What happened to the Mona Lisa in 1911?","It was stolen from the Louvre",["It was finished by Leonardo","It burned in a fire","It was cut in half"],[1,2]]
+  ]
+},
+{
+  id:"nuremberg", lane:4, letter:"R", color:"#2F6286", dark:"#1F4B6A", city:"Nuremberg", lbl:"right",
+  title:"A New Sound: Renaissance Music", subject:"Music",
+  desc:"Polyphony, word painting, instruments, and printed music.",
+  journal:["Nuremberg, 1595. On my way north I have stopped in this German city, famous for its printers and artists. Printed music books are carrying songs all over Europe, mine too, one day!"],
+  cards:[
+    {h:"Fuller and smoother than chant", p:[
+      "Renaissance music sounds fuller and smoother than medieval chant. Here’s what changed.",
+      "<strong>Polyphony:</strong> several melodies are sung at the same time and woven together. Often one voice starts a melody and the others copy it a moment later. This is called <strong>imitation</strong>."
+    ]},
+    {h:"Sacred and secular music", p:[
+      "Composers wrote <strong>Masses</strong> and <strong>motets</strong> for church, and <strong>madrigals</strong>, songs about love and nature, for everyday life. Church music is <em>sacred</em>; music for everyday life is <em>secular</em>."
+    ]},
+    {h:"Word painting", p:[
+      "Composers made the music act out the words. If the lyrics say “rising,” the melody goes up. If they say “running,” the notes get quick.",
+      "The French composer Clément Janequin was a master of word painting. In <em>Le chant des oiseaux</em> (“The Song of the Birds”), the singers imitate bird calls. In <em>La guerre</em> (“The War”), they imitate the trumpets, drums, and shouts of a battle."
+    ]},
+    {h:"Instruments", p:[
+      "Popular instruments included the <strong>lute</strong>, a plucked string instrument with a rounded back; the <strong>viol</strong>, an early bowed string instrument; the <strong>recorder</strong>; and the <strong>sackbut</strong>, an early trombone."
+    ]},
+    {h:"Printed music", p:[
+      "The printing press made it possible to print music and share it across Europe for the first time. A composer’s songs could now travel to cities the composer had never visited.",
+      "Famous Renaissance composers include John Dowland, Clément Janequin, Josquin des Prez, and Giovanni Palestrina."
+    ], imgs:[{file:"Dürer - Man Drawing a Lute.jpg", alt:"Black-and-white woodcut of two men measuring a lute with a string to draw it in perspective", cap:"Visual art connection: Nuremberg’s most famous artist, Albrecht Dürer, made this woodcut in 1525. Two men use a string and a frame to draw a lute in linear perspective. Prints like this, and printed music, spread new ideas across Europe."}]}
+  ],
+  acts:[
+    {type:"match", title:"Try it: the language of Renaissance music", max:5,
+      intro:"Choose the best description for each word.",
+      options:["Several melodies sung at the same time and woven together","One voice starts a melody and the others copy it a moment later","A song about love and nature, for everyday life","Music for church, like a Mass or a motet","The music acts out the meaning of the words"],
+      items:[
+        ["Polyphony","Several melodies sung at the same time and woven together",[0,1]],
+        ["Imitation","One voice starts a melody and the others copy it a moment later",[0,1]],
+        ["Madrigal","A song about love and nature, for everyday life",[1,0]],
+        ["Sacred music","Music for church, like a Mass or a motet",[1,0]],
+        ["Word painting","The music acts out the meaning of the words",[2,0]]
+      ]},
+    {type:"listen", title:"Try it: the word-painting lab", max:3,
+      intro:"Turn your sound on. First, hear imitation: one voice sings a tune, then three voices sing it, each one starting a moment after the last. Then listen to three mystery melodies. Which words is each one painting?",
+      demo:[["▶ Play: one voice","solo"],["▶ Play: voices in imitation","canon"]],
+      choices:["“Rising up to heaven”","“Running through the fields”","“My tears fall down”"],
+      myst:[
+        {tune:"running", ans:"“Running through the fields”", ref:[2,0], note:"Quick notes paint running."},
+        {tune:"falling", ans:"“My tears fall down”", ref:[2,0], note:"The melody falls, step by step. Dowland’s “Flow My Tears” begins with a falling line like this one."},
+        {tune:"rising", ans:"“Rising up to heaven”", ref:[2,0], note:"The melody climbs higher and higher."}
+      ]}
+  ],
+  video:[{yt:"w_w-x92mRL8", title:"Renaissance Music", mins:5},{yt:"Xou89vIqjeI", extra:true, title:"Le chant des oiseaux (vocal music)", mins:6},{yt:"8vnfJv27gqA", extra:true, title:"La guerre (vocal music)"},{yt:"xgji8X8EktQ", extra:true, title:"La guerre, played by instruments (Ensemble Le Banquet du Roy)", mins:9}],
+  bank:[
+    ["Compared with medieval chant, Renaissance music sounds…","fuller and smoother",["quieter and slower","shorter and simpler","louder and harsher"],[0,0]],
+    ["Music where several melodies are sung at the same time is called…","polyphony",["word painting","a madrigal","tablature"],[0,1]],
+    ["One voice starts a melody and the others copy it a moment later. This is called…","imitation",["improvisation","dissonance","a stock character"],[0,1]],
+    ["Which piece was written for church?","A Mass",["A madrigal","A galliard","A lute song about love"],[1,0]],
+    ["Madrigals were songs about…","love and nature, for everyday life",["the Bible, for church","battles, for the army","the king, for coronations"],[1,0]],
+    ["If the lyrics say “rising,” word painting would make the melody…","go up",["go down","stop","get very quiet"],[2,0]],
+    ["If the lyrics say “running,” word painting would make the notes…","get quick",["get slow","get louder","stay the same"],[2,0]],
+    ["In “Le chant des oiseaux,” Janequin’s singers imitate…","bird calls",["ocean waves","church bells","horses"],[2,1]],
+    ["Which instrument was an early trombone?","The sackbut",["The viol","The lute","The recorder"],[3,0]],
+    ["Which instrument was an early bowed string instrument?","The viol",["The lute","The sackbut","The recorder"],[3,0]],
+    ["What made it possible to share music across Europe for the first time?","The printing press",["The radio","The telephone","The violin"],[4,0]],
+    ["Which of these is a famous Renaissance composer?","Giovanni Palestrina",["Ludwig van Beethoven","Louis Armstrong","Johann Sebastian Bach"],[4,1]]
+  ]
+},
+{
+  id:"copenhagen", lane:5, letter:"S", color:"#5B3F7F", dark:"#45305F", city:"Copenhagen", lbl:"left",
+  title:"John Dowland: Rock Star of the Lute", subject:"Music",
+  desc:"Lute songs, melancholy, and a book four musicians could read at once.",
+  journal:["Copenhagen, 1598. King Christian IV of Denmark has made me his lutenist, and he pays me very well. Time to tell you my own story."],
+  cards:[
+    {h:"Who was John Dowland?", p:[
+      "John Dowland was an English composer, a virtuoso lutenist, and a skilled singer, and he was one of the most famous musicians of his time. He was born in 1562 or 1563 in Westminster, London, and died in London in 1626.",
+      "He lived at the end of the Renaissance and the start of the Baroque, in the time of Queen Elizabeth I and William Shakespeare. Remember the Elizabethan theater page? Dowland was writing songs in London at the same time Shakespeare was writing plays!"
+    ]},
+    {h:"What is a lute?", p:[
+      "The lute was one of the most popular instruments of the Renaissance. It is a plucked string instrument with a pear-shaped body, a rounded back, and a neck bent back sharply at the top. Its strings are usually arranged in pairs. A lutenist is someone who plays the lute.",
+      "Lute music was often written in <strong>tablature</strong>, which shows where to put your fingers on the strings instead of showing notes on a staff."
+    ], imgs:[{file:"The Lute Player-Caravaggio (Metropolitan Museum of Art).jpg", alt:"Painting of a young musician playing a lute, with sheet music and a violin on the table", cap:"Visual art connection: The Lute Player by Caravaggio (about 1597, Metropolitan Museum of Art), painted while Dowland was touring Europe. Find the rounded back of the lute and the neck bent back at the top."}]},
+    {h:"A life on the road", p:[
+      "Little is known about Dowland’s childhood, except that he was a child prodigy, a young person with amazing talent. Here’s how his life unfolded:",
+      "<strong>1580:</strong> He went to Paris to work for Sir Henry Cobham, England’s ambassador to the French court.",
+      "<strong>1588:</strong> He earned a bachelor of music degree from the University of Oxford.",
+      "<strong>1594:</strong> He applied for a job as lutenist at Queen Elizabeth I’s court but was turned down, and he believed it was because of his religion. He had become a Roman Catholic, while England’s official church was Protestant.",
+      "<strong>After 1594:</strong> Disappointed, he traveled across Europe. He was welcomed with honor at royal courts in Germany and visited cities including Nuremberg, Genoa, Florence, and Venice.",
+      "<strong>1598:</strong> He became the lutenist for King Christian IV of Denmark, while his wife stayed behind in England. He lost the job in 1606 for unsatisfactory conduct.",
+      "<strong>1612:</strong> At last, he was appointed one of the royal lute musicians for King James I of England. His son Robert also became a musician, and after John’s death he took over his father’s position as court lutenist."
+    ]},
+    {h:"The lute song", p:[
+      "Dowland’s most famous works are his lute songs, also called <strong>ayres</strong>: songs for a solo singer accompanied by the lute. He wrote 88 of them, printed between 1597 and 1612.",
+      "His first collection, <em>The First Booke of Songes or Ayres</em> (1597), was the first published collection of English lute songs. It used a clever table layout that let the music be performed in many different ways. The parts were printed facing different directions, so a group of musicians sitting around a table could all read from one book at the same time!"
+    ], imgs:[{file:"Dowland First Booke of Ayres.gif", alt:"Old printed title page of Dowland’s First Booke of Songes or Ayres", cap:"The First Booke of Songes or Ayres (London, 1597)."}]},
+    {h:"His songs changed over time", p:[
+      "<strong>Early songs:</strong> charming, simple melodies, often in dance rhythms, with the same music repeating for each verse. They came with an extra version for four voices. Music that repeats the same tune for every verse is called <strong>strophic</strong>.",
+      "<strong>Later songs:</strong> inspired by new Italian styles, they used chromatic notes and <strong>dissonance</strong>, harsh, tense sounds, to express strong emotion. An example is “In Darkness Let Me Dwell” (1610). These songs are <strong>through-composed</strong>, meaning the music keeps changing to fit the words instead of repeating."
+    ]},
+    {h:"The master of melancholy", p:[
+      "Dowland is famous for sad, beautiful music. Some of his best-known melancholy songs are “Come, Heavy Sleep,” “Come Again,” “Flow My Tears,” “I Saw My Lady Weep,” and “In Darkness Let Me Dwell.”",
+      "He even played with his reputation. One of his pieces is titled <em>Semper Dowland, semper dolens</em>, Latin for “Always Dowland, always sorrowful.”"
+    ]},
+    {h:"Music for solo lute", p:[
+      "Dowland also wrote about 90 pieces for solo lute. Many are dances, often with fancy decorated versions of the repeated sections. Remember the slow, stately pavane from Paris?",
+      "His most famous work, <em>Lachrimae, or Seaven Teares</em> (1604), is a set of seven passionate pavanes, and it became one of the best-known compositions of its time. <em>Lachrimae</em> means “tears” in Latin, and it grew out of his song “Flow My Tears.”"
+    ], imgs:[{file:"Dowland Lachrymæ.gif", alt:"Old printed title page of Dowland’s Lachrimae", cap:"The title page of Lachrimae, or Seaven Teares (1604)."}]},
+    {h:"Dowland today", p:[
+      "Dowland’s music still influences musicians today, especially classical guitarists. In 2006, the rock musician Sting released an album of Dowland’s music with lutenist Edin Karamazov, and that same year Elvis Costello recorded one of his songs. Science fiction author Philip K. Dick also returned again and again to Dowland’s music in his novels."
+    ]}
+  ],
+  acts:[
+    {type:"order", title:"Try it: put Dowland’s life in order", max:5,
+      intro:"Use the arrows to put these events in order, from earliest to latest.",
+      items:["Works in Paris for England’s ambassador","Earns a music degree from Oxford","Is turned down by Queen Elizabeth I’s court","Becomes lutenist to King Christian IV of Denmark","Becomes a royal lute musician for King James I"],
+      refs:[[2,1],[2,2],[2,3],[2,5],[2,6]]},
+    {type:"match", title:"Try it: Dowland’s music words", max:5,
+      intro:"Choose the best description for each word.",
+      options:["Music written as finger positions on the strings","A song for a solo singer accompanied by the lute","The same music repeats for every verse","The music keeps changing to fit the words","Harsh, tense sounds that express strong emotion"],
+      items:[
+        ["Tablature","Music written as finger positions on the strings",[1,1]],
+        ["Ayre","A song for a solo singer accompanied by the lute",[3,0]],
+        ["Strophic","The same music repeats for every verse",[4,0]],
+        ["Through-composed","The music keeps changing to fit the words",[4,1]],
+        ["Dissonance","Harsh, tense sounds that express strong emotion",[4,1]]
+      ]}
+  ],
+  video:[{yt:"nntri9OfaRY", title:"Listen: “Can She Excuse My Wrongs” by John Dowland", note:"This early song is strophic: listen for the same tune coming back in each verse. Dowland also turned this tune into a lively lute dance, “The Earl of Essex Galliard.”"}],
+  bank:[
+    ["What instrument made John Dowland famous?","The lute",["The violin","The harpsichord","The trumpet"],[0,0]],
+    ["Dowland lived at the same time as which famous writer?","William Shakespeare",["Homer","Charles Dickens","Molière"],[0,1]],
+    ["How are a lute’s strings usually arranged?","In pairs",["In groups of five","All on one side","Wrapped around the body"],[1,0]],
+    ["What does tablature show?","Where to put your fingers on the strings",["The words of the song","Which dance to do","Notes on a five-line staff"],[1,1]],
+    ["A young person with amazing talent is called a…","prodigy",["patron","lutenist","dottore"],[2,0]],
+    ["Why did Dowland believe Queen Elizabeth’s court turned him down?","Because of his religion: he had become a Roman Catholic",["Because he could not read music","Because he was too young","Because he only played the recorder"],[2,3]],
+    ["Which king hired Dowland as his lutenist in 1598?","King Christian IV of Denmark",["King James I of England","King Henry VIII","King Louis XIV of France"],[2,5]],
+    ["What is an ayre?","A song for a solo singer accompanied by the lute",["A dance with leaps","A song for church","A painting technique"],[3,0]],
+    ["What was clever about the First Booke of Songes or Ayres (1597)?","The parts faced different directions so musicians around a table could share one book",["It was the first book with color pictures","It had no words at all","It was printed on silk"],[3,1]],
+    ["A song that repeats the same music for every verse is…","strophic",["through-composed","polyphonic","dissonant"],[4,0]],
+    ["A song where the music keeps changing to fit the words is…","through-composed",["strophic","a pavane","a madrigal"],[4,1]],
+    ["Why is Dowland called a master of melancholy?","He was famous for sad, beautiful music",["He wrote only funny songs","He played very loudly","He never finished his songs"],[5,0]],
+    ["What does “Semper Dowland, semper dolens” mean?","Always Dowland, always sorrowful",["Dowland is always happy","Dowland plays forever","Always dance with Dowland"],[5,1]],
+    ["Lachrimae, or Seaven Teares (1604) is a set of seven…","pavanes",["galliards","madrigals","Masses"],[6,1]],
+    ["Which rock musician released an album of Dowland’s music in 2006?","Sting",["Elvis Presley","Freddie Mercury","Paul McCartney"],[7,0]]
+  ]
+}
+];
+
+/* Route drawn on the map, in Dowland's travel order */
+const ROUTE = ["london","paris","venice","florence","nuremberg","copenhagen","london"];
+
+/* ================= HELPERS ================= */
+const KEY = "mca-renaissance2-dowland-tour-v1";
+const teacher = /[?&]teacher=1/.test(location.search);
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function strip(s){ const d = document.createElement("div"); d.innerHTML = s; return d.textContent; }
+function shuffle(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fmt(s){ s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+function words(el){ return ((el.innerText || el.textContent || "").trim().split(/\s+/).length) || 1; }
+function visible(el){ if(!el || !document.body.contains(el)) return false; const r = el.getBoundingClientRect(); return r.bottom > 40 && r.top < window.innerHeight - 20 && r.height > 0; }
+function go(el){ if(el) el.scrollIntoView({behavior: RM ? "auto" : "smooth", block: "center"}); }
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 3200); }
+function wsrc(file, w){ return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(file.replace(/ /g, "_")) + "?width=" + (w || 900); }
+function figs(list){
+  if(!list.length) return "";
+  return `<div class="figs">` + list.map(im => `<figure><button class="zoom" type="button" data-full="${esc(wsrc(im.file, 1600))}" data-cap="${esc(im.cap)}" aria-label="Enlarge picture"><img src="${wsrc(im.file)}" alt="${esc(im.alt)}" loading="lazy" onerror="this.closest('figure').hidden=true"></button><figcaption>${esc(im.cap)}</figcaption></figure>`).join("") + `</div>`;
+}
+function pid(lane, ref){ return `${lane.id}-${ref[0]}-${ref[1]}`; }
+function refsOf(lk){ return lk.refs || [lk.ref]; }
+function curLock(ls){ const a = ls.alock; if(a && a.seen < a.need) return a; const r = ls.race.lock; if(r && r.seen < r.need) return r; return null; }
+const LOCKMSG = "Not quite. Reread the highlighted part of the notes; you can try again when the timer finishes.";
+function luteIcon(){
+  return `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g transform="rotate(-35 24 24)">
+    <ellipse cx="24" cy="31" rx="10" ry="12.5" fill="#B9772F" stroke="#5a3414" stroke-width="1.6"/>
+    <circle cx="24" cy="29" r="3.2" fill="#3b2210"/><rect x="21.8" y="5" width="4.4" height="16" rx="1.5" fill="#7a4a1e"/>
+    <path d="M21.6 6 L18 2.5 L21 1 L26.4 5.5Z" fill="#5a3414"/>
+    <line x1="23" y1="7" x2="23" y2="39" stroke="#f6e6c0" stroke-width=".7"/><line x1="25" y1="7" x2="25" y2="39" stroke="#f6e6c0" stroke-width=".7"/>
+    <rect x="20" y="37" width="8" height="2" rx="1" fill="#3b2210"/></g></svg>`;
+}
+function luteBadge(){
+  /* a lute lying sideways; 5 string pairs light up */
+  let s = `<svg viewBox="0 0 150 62"><path d="M8 31 C8 12 40 6 64 14 L112 26 L112 36 L64 48 C40 56 8 50 8 31Z" fill="#B9772F" stroke="#e7c98d" stroke-width="1.5"/>
+    <circle cx="44" cy="31" r="7" fill="#3b2210" stroke="#e7c98d" stroke-width="1"/>
+    <rect x="108" y="25" width="26" height="12" rx="2" fill="#7a4a1e"/><path d="M132 24 L146 16 L148 21 L134 38Z" fill="#5a3414"/>`;
+  for(let k = 0; k < 5; k++){ const y = 26 + k * 2.5; s += `<line class="str" data-str="${k}" x1="22" y1="${y}" x2="140" y2="${y}"/>`; }
+  return s + `</svg>`;
+}
+
+/* ================= STATE ================= */
+let st = load() || fresh();
+function fresh(){ return {name:"", started:null, finished:null, autoDl:false, lanes:{}, last:null}; }
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function save(){ if(teacher) return; try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+function L(id){
+  if(!st.lanes[id]) st.lanes[id] = {read:0, need:null, end:false, readDone:false, acts:{}, race:{misses:0, seen:{}, log:[], lock:null, done:false}};
+  return st.lanes[id];
+}
+function actsDone(lane){ const ls = L(lane.id); return lane.acts.every((a, i) => ls.acts[i] && ls.acts[i].done); }
+function laneComplete(lane){ return L(lane.id).race.done; }
+function actMissed(lane){ const ls = L(lane.id); return lane.acts.reduce((s, a, i) => s + (a.type === "write" ? 0 : a.max - ((ls.acts[i] && ls.acts[i].first) || 0)), 0); }
+function laneGrade(lane){ return Math.max(50, 100 - 10 * L(lane.id).race.misses - 2 * actMissed(lane)); }
+function overall(){ return Math.round(LANES.reduce((s, l) => s + laneGrade(l), 0) / LANES.length); }
+
+/* ================= MAP ================= */
+function buildMap(){
+  const box = $("#mapbox");
+  LANES.forEach(lane => {
+    const [x, y] = CITY_XY[lane.id];
+    const b = document.createElement("button");
+    b.className = "pin lbl-" + (lane.lbl || "right"); b.id = "pin-" + lane.id;
+    b.style.left = (x / MAP_W * 100) + "%"; b.style.top = (y / MAP_H * 100) + "%";
+    b.style.setProperty("--pc", lane.color);
+    b.innerHTML = `<span class="seal">${lane.lane}</span><span class="lbl">${esc(lane.city)} · ${esc(lane.subject)}</span>`;
+    b.addEventListener("click", () => openLane(lane));
+    box.appendChild(b);
+  });
+  const tr = document.createElement("div"); tr.className = "traveler"; tr.id = "traveler"; tr.innerHTML = luteIcon();
+  box.appendChild(tr);
+  const list = $("#stopList");
+  LANES.forEach(lane => {
+    const b = document.createElement("button"); b.className = "stop"; b.id = "stop-" + lane.id;
+    b.style.setProperty("--pc", lane.color);
+    b.innerHTML = `<span class="n">${lane.lane}</span><span><span class="t">${esc(lane.city)}: ${esc(lane.title)}</span><span class="d">${esc(lane.desc)}</span><span class="status"></span></span>`;
+    b.addEventListener("click", () => openLane(lane));
+    list.appendChild(b);
+  });
+  $("#luteBadge").innerHTML = luteBadge();
+}
+function placeTraveler(){
+  const where = st.finished ? "london" : (st.last && CITY_XY[st.last] ? st.last : "london");
+  const [x, y] = CITY_XY[where], tr = $("#traveler");
+  tr.style.left = (x / MAP_W * 100) + "%"; tr.style.top = (y / MAP_H * 100) + "%";
+}
+function statusOf(lane){
+  const ls = L(lane.id);
+  if(laneComplete(lane)) return "Finished ✓";
+  if(!ls.readDone) return ls.read > 0 ? "Reading" : "Not started";
+  if(ls.alock) return "Rereading the notes";
+  if(!actsDone(lane)) return `Activities: ${lane.acts.filter((a, i) => ls.acts[i] && ls.acts[i].done).length} of ${lane.acts.length}`;
+  return ls.race.lock ? "Rereading before the court" : "Ready to play for the court";
+}
+function renderPool(){
+  LANES.forEach((lane, k) => {
+    const complete = laneComplete(lane), status = statusOf(lane);
+    const pin = $("#pin-" + lane.id), item = $("#stop-" + lane.id);
+    pin.classList.toggle("complete", complete); item.classList.toggle("complete", complete);
+    $(".seal", pin).textContent = complete ? lane.letter : lane.lane;
+    $(".n", item).textContent = complete ? lane.letter : lane.lane;
+    $(".status", item).textContent = status;
+    pin.setAttribute("aria-label", `${lane.city}: ${lane.title}. ${status}.`);
+    const slot = $(`.code i[data-slot="${k}"]`);
+    slot.textContent = complete ? lane.letter : "?"; slot.classList.toggle("on", complete);
+  });
+  const n = LANES.filter(laneComplete).length;
+  $$(".lute-badge .str").forEach((s, k) => s.classList.toggle("on", k < n));
+  $$(".map .leg").forEach(p => {
+    const to = p.dataset.to, done = to === "london" ? !!st.finished : (LANES.find(l => l.id === to) && laneComplete(LANES.find(l => l.id === to)));
+    p.classList.toggle("done", !!done);
+  });
+  $("#citiesDone").textContent = `${n}/5`;
+  $("#resultsBtn").hidden = !st.finished;
+  $("#saBtn").hidden = !(LANES.every(laneComplete) && !st.finished);
+  $("#travelerLine").textContent = st.name ? `Traveler: ${st.name}${teacher ? " (teacher preview: timers off, nothing is saved)" : ""}` : "";
+  placeTraveler();
+}
+function renderWords(){ $("#words").innerHTML = WORDS.map(([w, d]) => `<dt>${esc(w)}</dt><dd>${esc(d)}</dd>`).join(""); }
+
+/* ================= CITY ================= */
+let cur = null, R = null, raceTimer = null;
+function openLane(lane){
+  cur = lane; R = null;
+  const dlg = $("#laneDlg");
+  dlg.style.setProperty("--lc", lane.dark);
+  $("#laneTitle").textContent = `${lane.city}: ${lane.title}`;
+  $("#laneBody").innerHTML = `<section id="readSec"></section><section id="actSec"></section><section id="raceSec"></section>`;
+  renderRead(); renderActs(); renderRace(); updatePill();
+  if(!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  const lk = curLock(L(lane.id));
+  if(lk) setTimeout(() => go(document.getElementById(refsOf(lk)[0])), 250);
+}
+function closeLane(){ clearInterval(raceTimer); R = null; stopSound(); const d = $("#laneDlg"); if(d.open) d.close(); }
+
+function renderRead(){
+  const lane = cur, ls = L(lane.id), sec = $("#readSec");
+  sec.innerHTML = `<div class="journal-entry">${lane.journal.map(j => `<p>${j}</p>`).join("")}<p style="text-align:right">— J. D.</p></div><h3>Read</h3>` + lane.cards.map((c, ci) => `<div class="card"><h4>${esc(c.h)}</h4>` +
+      c.p.map((x, pi) => `<p id="${lane.id}-${ci}-${pi}">${x}</p>`).join("") +
+      figs(c.imgs || []) + `</div>`).join("") + videos(lane) + `<div class="endmark" id="endmark" aria-hidden="true" style="height:2px"></div><div class="readbar" id="readbar"></div>`;
+  if(ls.need === null) ls.need = teacher ? 0 : Math.min(150, Math.max(45, Math.round(words(sec) / 200 * 60 * 0.5)));
+  if(teacher){ ls.need = 0; ls.end = true; }
+  [ls.race.lock, ls.alock].forEach(lk => { if(lk) refsOf(lk).forEach(id => { const el = document.getElementById(id); if(el) el.classList.add("missed"); }); });
+  renderReadbar();
+}
+function renderReadbar(){
+  const ls = L(cur.id), bar = $("#readbar"); if(!bar) return;
+  if(ls.readDone){ bar.innerHTML = `<p>✓ Reading done. The activities are open below, and you can come back to these notes any time.</p>`; return; }
+  bar.innerHTML = `<div><p><strong>Read every card before the activities.</strong></p>
+      <p class="small" style="color:#ecdcc4" id="readInfo"></p>
+      <div class="meter"><span id="readMeter"></span></div></div>
+    <button class="btn" id="readDoneBtn" disabled>I’m done reading</button>`;
+  $("#readDoneBtn").onclick = () => {
+    if(!(ls.read >= ls.need && ls.end)) return;
+    ls.readDone = true; save(); renderReadbar(); renderActs(); renderRace(); renderPool();
+    setTimeout(() => $("#actSec h3").scrollIntoView({behavior: RM ? "auto" : "smooth", block: "start"}), 60);
+  };
+  updateReadbar();
+}
+function updateReadbar(){
+  if(!cur) return; const ls = L(cur.id), info = $("#readInfo"); if(!info || ls.readDone) return;
+  info.textContent = `${ls.read >= ls.need ? "✓ Reading time done" : `Reading time: ${fmt(ls.read)} of ${fmt(ls.need)}`} · ${ls.end ? "✓ Reached the end of the notes" : "Scroll to the end of the notes"}`;
+  $("#readMeter").style.width = Math.min(100, ls.need ? ls.read / ls.need * 100 : 100) + "%";
+  $("#readDoneBtn").disabled = !(ls.read >= ls.need && ls.end);
+}
+
+/* ================= ACTIVITIES ================= */
+function renderActs(){
+  const lane = cur, ls = L(lane.id), sec = $("#actSec");
+  sec.innerHTML = `<h3>Activities (finish all of them)</h3>`;
+  if(!ls.readDone){ sec.insertAdjacentHTML("beforeend", `<div class="locked">🔒 Finish reading the cards above to open the activities.</div>`); return; }
+  lane.acts.forEach((a, i) => sec.appendChild(renderActivity(lane, a, i)));
+  applyLock();
+}
+function startActLock(lane, i, refs, label){
+  const ls = L(lane.id), ids = [...new Set(refs.map(r => pid(lane, r)))];
+  const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+  const need = teacher ? 0 : Math.min(40, Math.max(10, els.reduce((t, el) => t + rereadNeed(el), 0)));
+  ls.alock = {refs: ids, need, seen: 0, act: i};
+  (ls.alog || (ls.alog = [])).push({act: lane.acts[i].title, item: label});
+  save(); renderPool();
+  els.forEach(el => el.classList.add("missed"));
+  applyLock(); updatePill();
+  setTimeout(() => { if(els[0]) go(els[0]); }, 1400);
+}
+function applyLock(){
+  if(!cur) return; const ls = L(cur.id), lk = ls.alock;
+  $$("#actSec .locknote").forEach(n => n.remove());
+  if(!lk) return;
+  $$("#actSec .chk").forEach(b => b.disabled = true);
+  const box = document.getElementById(`act-${cur.id}-${lk.act}`);
+  if(box){
+    const note = document.createElement("div"); note.className = "locknote";
+    note.innerHTML = `<span></span> <button class="btn alt">Show me the highlighted part</button>`;
+    $("button", note).onclick = () => go(document.getElementById(lk.refs[0]));
+    box.appendChild(note); updateLockNote();
+  }
+}
+function updateLockNote(){
+  if(!cur) return; const lk = L(cur.id).alock, n = $("#actSec .locknote span"); if(!lk || !n) return;
+  n.textContent = `📖 Reread the highlighted part of the notes. You can try again in ${fmt(lk.need - lk.seen)}.`;
+}
+function unlockAct(){
+  const ls = L(cur.id), lk = ls.alock; if(!lk) return;
+  const keep = ls.race.lock ? refsOf(ls.race.lock) : [];
+  lk.refs.forEach(id => { if(!keep.includes(id)){ const el = document.getElementById(id); if(el) el.classList.remove("missed"); } });
+  ls.alock = null; save(); renderPool(); updatePill(); refreshActs();
+  const box = document.getElementById(`act-${cur.id}-${lk.act}`);
+  if(box) setTimeout(() => box.scrollIntoView({behavior: RM ? "auto" : "smooth", block: "start"}), 80);
+  toast("Timer done. Try the activity again!");
+}
+function refreshActs(){ const d = $("#laneDlg"), y = d.scrollTop; renderActs(); renderRace(); d.scrollTop = y; }
+function shell(lane, a, i){
+  const s = L(lane.id).acts[i], done = s && s.done;
+  const box = document.createElement("section"); box.className = "act" + (done ? " done" : ""); box.id = `act-${lane.id}-${i}`;
+  box.innerHTML = `<div class="act-head"><h4>${esc(a.title)}</h4><span class="badge">${done ? "Done" : "To do"}</span></div>${a.intro ? `<p>${esc(a.intro)}</p>` : ""}`;
+  return box;
+}
+function aState(lane, i){ const ls = L(lane.id); return ls.acts[i] || (ls.acts[i] = {}); }
+function finishAct(lane, i){ aState(lane, i).done = true; save(); renderPool(); setTimeout(refreshActs, 1300); }
+function renderActivity(lane, a, i){
+  const box = shell(lane, a, i), done = !!aState(lane, i).done;
+  ({match: buildMatch, order: buildOrder, mc: buildMC, listen: buildListen, write: buildWrite})[a.type](box, lane, a, i, done);
+  return box;
+}
+function videos(lane){
+  const vs = lane.video || [], main = vs.filter(v => !v.extra), extra = vs.filter(v => v.extra);
+  let h = main.map(v => {
+    const src = `https://www.youtube-nocookie.com/embed/${v.yt}?rel=0${v.start ? "&start=" + v.start : ""}`;
+    return `<section class="act optional"><div class="act-head"><h4>📺 ${esc(v.title)}</h4><span class="badge">Watch${v.mins ? " · " + v.mins + " min" : ""}</span></div>${v.note ? `<p>${esc(v.note)}</p>` : ""}
+      <div class="video"><iframe src="${src}" title="${esc(v.title)}" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <p class="small">Video not loading? <a href="https://www.youtube.com/watch?v=${v.yt}${v.start ? "&t=" + v.start : ""}" target="_blank" rel="noopener">Open it on YouTube</a>.</p></section>`;
+  }).join("");
+  if(extra.length) h += `<section class="act optional"><div class="act-head"><h4>🎧 Extra listening: word painting by Clément Janequin</h4><span class="badge">Extra</span></div><p>Listen for the bird calls and the sounds of battle. Each link opens on YouTube.</p><ul>` +
+    extra.map(v => `<li><a href="https://www.youtube.com/watch?v=${v.yt}" target="_blank" rel="noopener">${esc(v.title)}</a>${v.mins ? ` (${v.mins} min)` : ""}</li>`).join("") + `</ul></section>`;
+  return h;
+}
+
+/* --- matching --- */
+function buildMatch(box, lane, a, i, done){
+  const order = done ? a.items : (a._order || (a._order = shuffle(a.items)));
+  a._sel = a._sel || {}; a._mk = a._mk || {};
+  const wrap = document.createElement("div");
+  order.forEach((it, k) => {
+    const ans = a.options.indexOf(it[1]), mk = a._mk[it[0]];
+    const r = document.createElement("div"); r.className = "row" + (done || mk === true ? " ok" : mk === false ? " bad" : ""); r.dataset.ans = ans; r.dataset.k = a.items.indexOf(it);
+    const id = `m-${lane.id}-${i}-${k}`, sel = done ? String(ans) : (a._sel[it[0]] || "");
+    r.innerHTML = `<label for="${id}">${esc(it[0])}</label><select class="chk" id="${id}" ${done ? "disabled" : ""}><option value="">Choose…</option>${a.options.map((o, n) => `<option value="${n}" ${sel === String(n) ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+    $("select", r).onchange = e => { a._sel[it[0]] = e.target.value; delete a._mk[it[0]]; r.className = "row"; };
+    wrap.appendChild(r);
+  });
+  box.appendChild(wrap);
+  if(done){ box.insertAdjacentHTML("beforeend", `<div class="feedback good">All matched!</div>`); return; }
+  const btn = Object.assign(document.createElement("button"), {className: "btn chk", textContent: "Check answers"});
+  const fb = Object.assign(document.createElement("div"), {className: "feedback"});
+  btn.onclick = () => {
+    const rows = $$(".row", wrap);
+    if(rows.some(r => $("select", r).value === "")){ fb.className = "feedback bad"; fb.textContent = "Choose an answer for every row first."; return; }
+    const wrong = [];
+    rows.forEach(r => { const it = a.items[+r.dataset.k], ok = $("select", r).value === r.dataset.ans; a._mk[it[0]] = ok; r.className = "row " + (ok ? "ok" : "bad"); if(!ok) wrong.push(it); });
+    const right = rows.length - wrong.length;
+    const s = aState(lane, i); if(s.first === undefined){ s.first = right; save(); }
+    if(!wrong.length){ fb.className = "feedback good"; fb.textContent = "All correct!"; btn.disabled = true; rows.forEach(r => $("select", r).disabled = true); finishAct(lane, i); }
+    else { fb.className = "feedback bad"; fb.textContent = `${right} of ${rows.length} correct. ${LOCKMSG}`; startActLock(lane, i, wrong.map(it => it[2]), wrong.map(it => strip(it[0])).join("; ")); }
+  };
+  box.append(btn, fb);
+}
+
+/* --- ordering --- */
+function buildOrder(box, lane, a, i, done){
+  if(!a._cur) a._cur = (function(){ let s; do { s = shuffle(a.items); } while(s.join() === a.items.join()); return s; })();
+  const list = done ? a.items : a._cur;
+  const ol = document.createElement("ol"); ol.className = "order-list";
+  const draw = (marks) => {
+    a._om = marks || null;
+    ol.innerHTML = "";
+    list.forEach((t, k) => {
+      const li = document.createElement("li");
+      if(done) li.className = "ok"; else if(marks) li.className = marks[k] ? "ok" : "bad";
+      li.innerHTML = `<span>${k + 1}. ${esc(t)}</span>`;
+      if(!done){
+        const up = Object.assign(document.createElement("button"), {className: "mv chk", textContent: "↑", disabled: k === 0});
+        const dn = Object.assign(document.createElement("button"), {className: "mv chk", textContent: "↓", disabled: k === list.length - 1});
+        up.setAttribute("aria-label", `Move ${t} up`); dn.setAttribute("aria-label", `Move ${t} down`);
+        up.onclick = () => { [list[k - 1], list[k]] = [list[k], list[k - 1]]; draw(); ol.children[k - 1].querySelector(".mv").focus(); };
+        dn.onclick = () => { [list[k + 1], list[k]] = [list[k], list[k + 1]]; draw(); const b = ol.children[k + 1].querySelectorAll(".mv"); b[b.length - 1].focus(); };
+        li.append(up, dn);
+      }
+      ol.appendChild(li);
+    });
+  };
+  draw(done ? null : a._om); box.appendChild(ol);
+  if(done){ box.insertAdjacentHTML("beforeend", `<div class="feedback good">In order!</div>`); return; }
+  const btn = Object.assign(document.createElement("button"), {className: "btn chk", textContent: "Check the order"});
+  const fb = Object.assign(document.createElement("div"), {className: "feedback"});
+  btn.onclick = () => {
+    const marks = list.map((t, k) => t === a.items[k]); const right = marks.filter(Boolean).length;
+    const s = aState(lane, i); if(s.first === undefined){ s.first = right; save(); }
+    draw(marks);
+    if(right === list.length){ fb.className = "feedback good"; fb.textContent = "Perfect order!"; btn.disabled = true; $$(".mv", ol).forEach(b => b.disabled = true); finishAct(lane, i); }
+    else {
+      const wrong = list.filter((t, k) => !marks[k]);
+      fb.className = "feedback bad"; fb.textContent = `${right} of ${list.length} in the right place. ${LOCKMSG}`;
+      startActLock(lane, i, wrong.map(t => a.refs[a.items.indexOf(t)]), wrong.join("; "));
+    }
+  };
+  box.append(btn, fb);
+}
+
+/* --- multiple choice --- */
+function buildMC(box, lane, a, i, done){
+  box.insertAdjacentHTML("beforeend", `<p><strong>${esc(a.q)}</strong></p>`);
+  const opts = document.createElement("div"); opts.className = "opts";
+  const fb = Object.assign(document.createElement("div"), {className: "feedback"});
+  const order = a._o || (a._o = shuffle(a.o.map((t, k) => ({t, k}))));
+  a._bad = a._bad || [];
+  order.forEach(({t, k}) => {
+    const b = Object.assign(document.createElement("button"), {className: "opt chk", textContent: t});
+    if(done){ b.disabled = true; if(k === a.a) b.classList.add("ok"); }
+    else if(a._bad.includes(k)){ b.classList.add("bad"); b.classList.remove("chk"); b.disabled = true; }
+    b.onclick = () => {
+      const s = aState(lane, i); if(s.first === undefined){ s.first = k === a.a ? 1 : 0; save(); }
+      if(k === a.a){ b.classList.add("ok"); $$(".opt", opts).forEach(x => x.disabled = true); fb.className = "feedback good"; fb.textContent = "Yes! " + (a.after || ""); finishAct(lane, i); }
+      else { a._bad.push(k); b.classList.add("bad"); b.classList.remove("chk"); b.disabled = true; fb.className = "feedback bad"; fb.textContent = LOCKMSG; startActLock(lane, i, [a.ref], a.q + " (chose: " + t + ")"); }
+    };
+    opts.appendChild(b);
+  });
+  box.append(opts, fb);
+  if(done){ fb.className = "feedback good"; fb.textContent = a.after || "Done!"; }
+}
+
+/* --- writing: visual analysis --- */
+function wc(t){ t = (t || "").trim(); return t ? t.split(/\s+/).length : 0; }
+function buildWrite(box, lane, a, i, done){
+  const s = aState(lane, i); s.text = s.text || {}; if(s.pick === undefined) s.pick = null;
+  const pick = document.createElement("div"); pick.className = "pick";
+  a.choices.forEach((c, k) => {
+    const lab = document.createElement("label"); lab.className = s.pick === k ? "sel" : "";
+    lab.innerHTML = (c.file ? `<button class="zoom" type="button" data-full="${esc(wsrc(c.file, 1800))}" data-cap="${esc(c.name)}" aria-label="Enlarge: ${esc(c.name)}"><img src="${wsrc(c.file, 700)}" alt="${esc(c.alt)}" loading="lazy" onerror="this.closest('button').hidden=true"></button>` : "") +
+      `<span><input type="radio" name="pick-${lane.id}-${i}" value="${k}" ${s.pick === k ? "checked" : ""} ${done ? "disabled" : ""}>${esc(c.name)}</span>`;
+    $("input", lab).onchange = () => { s.pick = k; save(); $$("label", pick).forEach((l, j) => l.className = j === k ? "sel" : ""); otherBox.hidden = !a.choices[k].file ? false : true; upd(); };
+    pick.appendChild(lab);
+  });
+  box.appendChild(pick);
+  const otherBox = document.createElement("div"); otherBox.className = "wfield";
+  otherBox.innerHTML = `<label for="w-${lane.id}-other">Name of the artwork and the artist</label><textarea id="w-${lane.id}-other" rows="1" ${done ? "disabled" : ""}></textarea>`;
+  otherBox.hidden = !(s.pick !== null && !a.choices[s.pick].file);
+  box.appendChild(otherBox);
+  const ot = $("textarea", otherBox); ot.value = s.other || "";
+  ot.addEventListener("input", () => { s.other = ot.value; save(); upd(); });
+  const counts = [];
+  a.fields.forEach(([name, hint], k) => {
+    const f = document.createElement("div"); f.className = "wfield";
+    f.innerHTML = `<label for="w-${lane.id}-${k}">${k + 1}. ${esc(name)}</label><span class="hint">${esc(hint)}</span><textarea id="w-${lane.id}-${k}" rows="2" ${done ? "disabled" : ""}></textarea><p class="small sa-count"></p>`;
+    const t = $("textarea", f); t.value = s.text[k] || "";
+    t.addEventListener("input", () => { s.text[k] = t.value; save(); upd(); });
+    counts.push($(".sa-count", f)); box.appendChild(f);
+  });
+  const btn = Object.assign(document.createElement("button"), {className: "btn", textContent: "Save my visual analysis", disabled: true});
+  const fb = Object.assign(document.createElement("div"), {className: "feedback"});
+  function ready(){ return s.pick !== null && (a.choices[s.pick].file || wc(s.other) >= 2) && a.fields.every((f, k) => teacher || wc(s.text[k]) >= a.min); }
+  function upd(){
+    a.fields.forEach((f, k) => { const n = wc(s.text[k]); counts[k].textContent = n >= a.min ? `✓ ${n} words` : `${n} of ${a.min} words`; counts[k].style.color = n >= a.min ? "var(--good)" : ""; });
+    if(!done) btn.disabled = !ready();
+  }
+  upd();
+  if(done){ fb.className = "feedback good"; fb.textContent = "Saved! Your visual analysis is in your report."; box.append(fb); return; }
+  btn.onclick = () => { if(!ready()) return; s.first = 0; fb.className = "feedback good"; fb.textContent = "Saved! Your visual analysis will be in your report."; btn.disabled = true; finishAct(lane, i); };
+  box.append(btn, fb);
+}
+
+/* --- listening labs (Web Audio) --- */
+let AC = null, NOISE = null, playing = [];
+function actx(){
+  if(!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); const n = AC.sampleRate; NOISE = AC.createBuffer(1, n, n); const d = NOISE.getChannelData(0); for(let k = 0; k < n; k++) d[k] = Math.random() * 2 - 1; }
+  if(AC.state === "suspended") AC.resume();
+  return AC;
+}
+function stopSound(){ playing.forEach(x => { try{ typeof x === "number" ? clearTimeout(x) : x.stop(); }catch(e){} }); playing = []; }
+function mtof(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+function pipe(t, m, dur, vol, type){
+  const c = AC, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+  o.type = type || "triangle"; o.frequency.value = mtof(m); o2.type = "sine"; o2.frequency.value = mtof(m) * 2;
+  lfo.frequency.value = 5; lg.gain.value = mtof(m) * 0.006; lfo.connect(lg); lg.connect(o.frequency);
+  const g2 = c.createGain(); g2.gain.value = 0.25; o2.connect(g2).connect(g);
+  const v = vol || 0.22, end = t + Math.max(0.08, dur * 0.92);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.03); g.gain.setValueAtTime(v * 0.85, end - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, end);
+  o.connect(g).connect(c.destination);
+  [o, o2, lfo].forEach(x => { x.start(t); x.stop(end + 0.05); playing.push(x); });
+}
+function tabor(t, accent){
+  const c = AC, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = NOISE; f.type = "bandpass"; f.frequency.value = 900; f.Q.value = 0.8;
+  const v = accent ? 0.5 : 0.25; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  s.connect(f).connect(g).connect(c.destination); s.start(t); s.stop(t + 0.25); playing.push(s);
+  const o = c.createOscillator(), og = c.createGain(); o.frequency.setValueAtTime(accent ? 190 : 160, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.12);
+  og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(accent ? 0.6 : 0.3, t + 0.004); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+  o.connect(og).connect(c.destination); o.start(t); o.stop(t + 0.25); playing.push(o);
+}
+/* Tunes: bpm, beats per bar (for the drum), melody [[midi or null, beats], ...], drum pattern per bar (beat offsets; first is accented) */
+const TUNES = {
+  pavane1:{bpm:66, bar:4, drum:[0,2,3], voices:[[[62,2],[62,1],[62,1],[65,2],[64,1],[62,1],[64,2],[65,1],[67,1],[64,4],[69,2],[67,1],[65,1],[64,2],[62,1],[64,1],[61,2],[62,1],[64,1],[62,4]]]},
+  pavane2:{bpm:62, bar:4, drum:[0,2,3], voices:[[[67,2],[67,1],[69,1],[70,2],[69,1],[67,1],[69,2],[67,1],[65,1],[67,4],[62,2],[65,1],[67,1],[69,2],[67,1],[65,1],[64,2],[66,1],[67,1],[67,4]]]},
+  galliard1:{bpm:176, bar:3, drum:[0,1,2], voices:[[[69,1],[71,1],[73,1],[74,2],[71,1],[73,1],[71,1],[69,1],[71,3],[69,1],[71,1],[73,1],[74,1],[76,1],[74,1],[73,2],[71,1],[69,3],[74,1],[73,1],[71,1],[73,2],[69,1],[71,1],[73,1],[71,1],[69,3]]]},
+  galliard2:{bpm:184, bar:3, drum:[0,1,2], voices:[[[74,2],[72,1],[71,1],[72,1],[74,1],[76,2],[74,1],[72,3],[71,1],[69,1],[71,1],[72,2],[74,1],[71,1],[69,1],[67,1],[69,3],[74,2],[72,1],[71,1],[72,1],[74,1],[72,1],[71,1],[69,1],[67,3]]]},
+  solo:{bpm:120, voices:[[[60,1],[62,1],[64,1],[60,1],[60,1],[62,1],[64,1],[60,1],[64,1],[65,1],[67,2],[64,1],[65,1],[67,2]]]},
+  canon:{bpm:120, voices:[
+    [[60,1],[62,1],[64,1],[60,1],[60,1],[62,1],[64,1],[60,1],[64,1],[65,1],[67,2],[64,1],[65,1],[67,2],[null,4]],
+    [[null,4],[67,1],[69,1],[71,1],[67,1],[67,1],[69,1],[71,1],[67,1],[71,1],[72,1],[74,2],[71,1],[72,1],[74,2]],
+    [[null,8],[48,1],[50,1],[52,1],[48,1],[48,1],[50,1],[52,1],[48,1],[52,1],[53,1],[55,2]]]},
+  rising:{bpm:66, voices:[[[60,1],[62,1],[64,1],[65,1],[67,1],[69,1],[71,1],[72,1],[74,1],[76,1],[77,1],[79,3]]]},
+  falling:{bpm:52, voices:[[[69,1.5],[67,0.5],[65,1],[64,2],[null,0.5],[67,1.5],[65,0.5],[64,1],[62,1],[61,2],[62,3]]]},
+  running:{bpm:200, voices:[[[67,1],[69,1],[71,1],[69,1],[67,1],[69,1],[71,1],[72,1],[74,1],[72,1],[71,1],[69,1],[67,1],[69,1],[71,1],[69,1],[67,1],[66,1],[67,1],[69,1],[71,1],[72,1],[74,1],[72,1],[71,1],[69,1],[67,1],[66,1],[67,4]]]}
+};
+function playTune(key, cells){
+  const c = actx(); stopSound();
+  const T = TUNES[key], q = 60 / T.bpm, t0 = c.currentTime + 0.08;
+  let total = 0;
+  T.voices.forEach((v, vi) => {
+    let t = t0;
+    v.forEach(([m, b]) => { if(m !== null) pipe(t, m, b * q, T.voices.length > 1 ? 0.16 : 0.22, vi === 2 ? "sine" : "triangle"); t += b * q; });
+    total = Math.max(total, t - t0);
+  });
+  if(T.bar){ const bars = Math.round(total / (q * T.bar)); for(let b = 0; b < bars; b++) T.drum.forEach((d, k) => tabor(t0 + (b * T.bar + d) * q, k === 0)); }
+  if(cells && cells.length){
+    const n = cells.length;
+    for(let k = 0; k < n; k++) playing.push(setTimeout(() => cells.forEach((el, j) => el.classList.toggle("lit", j <= k)), (0.08 + total * k / n) * 1000));
+    playing.push(setTimeout(() => cells.forEach(el => el.classList.remove("lit")), (0.3 + total) * 1000));
+  }
+}
+function meterRow(n){ const row = document.createElement("div"); row.className = "notes"; row.setAttribute("aria-hidden", "true"); for(let k = 0; k < n; k++){ const i = document.createElement("i"); i.style.height = "100%"; row.appendChild(i); } return row; }
+function buildListen(box, lane, a, i, done){
+  const s = aState(lane, i); s.solved = s.solved || []; s.tries = s.tries || {};
+  const p1 = document.createElement("div"); p1.className = "lab-part";
+  p1.innerHTML = `<p><strong>Part 1: Listen first.</strong></p>`;
+  const br1 = document.createElement("div"); br1.className = "btnrow";
+  a.demo.forEach(([label, key]) => { const b = Object.assign(document.createElement("button"), {className: "btn alt", textContent: label}); b.onclick = () => playTune(key); br1.appendChild(b); });
+  const stop = Object.assign(document.createElement("button"), {className: "btn alt", textContent: "■ Stop"}); stop.onclick = stopSound; br1.appendChild(stop);
+  p1.appendChild(br1); box.appendChild(p1);
+  const p2 = document.createElement("div"); p2.className = "lab-part";
+  p2.innerHTML = `<p><strong>Part 2: Mystery ${a.myst.length > 2 ? "melodies" : "dances"}.</strong> Play each one, then choose your answer.</p>`;
+  a.myst.forEach((m, k) => {
+    const solved = done || s.solved.includes(k);
+    const row = meterRow(16), cells = Array.from(row.children);
+    const br = document.createElement("div"); br.className = "btnrow";
+    const play = Object.assign(document.createElement("button"), {className: "btn alt", textContent: `▶ Mystery ${k + 1}`});
+    play.onclick = () => playTune(m.tune, cells);
+    br.appendChild(play);
+    const fb = Object.assign(document.createElement("div"), {className: "feedback"});
+    const btns = a.choices.map(ch => { const b = Object.assign(document.createElement("button"), {className: "btn chk", textContent: ch}); br.appendChild(b); return b; });
+    if(solved){ btns.forEach(b => b.disabled = true); fb.className = "feedback good"; fb.textContent = `${m.ans}. ${m.note}`; }
+    btns.forEach((b, j) => b.onclick = () => {
+      const v = a.choices[j];
+      if(s.tries[k] === undefined) s.tries[k] = v === m.ans ? 1 : 0;
+      if(v === m.ans){
+        if(!s.solved.includes(k)) s.solved.push(k);
+        btns.forEach(x => x.disabled = true); fb.className = "feedback good"; fb.textContent = "Yes! " + m.note; save();
+        if(s.solved.length === a.myst.length && !s.done){ s.first = Object.values(s.tries).reduce((x, y) => x + y, 0); finishAct(lane, i); }
+      } else { save(); fb.className = "feedback bad"; fb.textContent = `Not quite. Reread the highlighted part, then listen to Mystery ${k + 1} again.`; startActLock(lane, i, [m.ref], `Mystery ${k + 1} (chose: ${v})`); }
+    });
+    p2.append(br, row, fb);
+  });
+  box.appendChild(p2);
+}
+
+/* ================= PLAY FOR THE COURT ================= */
+function castleSVG(){ return `<svg class="castle" viewBox="0 0 46 44" aria-hidden="true"><path d="M2 44V14h6v5h5v-5h6v5h8v-5h6v5h5v-5h6v30Z" fill="#e8dcc0" stroke="#5a4630" stroke-width="1.5"/><path d="M18 44V32a5 5 0 0 1 10 0v12Z" fill="#5a4630"/><path d="M23 14V2l9 4-9 4" fill="#D9A93C" stroke="#5a4630" stroke-width="1"/></svg>`; }
+function road(pos, extra){ return `<div class="road">${castleSVG()}<div class="traveler ${extra || ""}" id="raceTr" style="left:${pos}%">${luteIcon()}</div></div>`; }
+function renderRace(){
+  const lane = cur, ls = L(lane.id), sec = $("#raceSec"); if(!sec) return;
+  if(!ls.readDone || !actsDone(lane)){
+    sec.innerHTML = `<div class="race"><p><strong>🏰 Play for the court</strong></p><p>Finish the reading and every activity in this city to unlock your performance: ${RACE_LEN} questions in a row, ${RACE_SECONDS} seconds each.</p></div>`;
+    return;
+  }
+  if(ls.race.done){
+    sec.innerHTML = `<div class="race">${road(86)}<p><strong>The court applauds!</strong> ${esc(lane.city)} is finished. One more pair of strings is on Dowland’s lute, and the letter <strong>${lane.letter}</strong> is in your code.</p><button class="btn" id="backPool">Back to the map</button></div>`;
+    $("#backPool").onclick = closeLane; return;
+  }
+  const lk = ls.race.lock;
+  if(lk){
+    const left = lk.need - lk.seen, ready = left <= 0;
+    sec.innerHTML = `<div class="race">${road(6)}
+      <p><strong>A string snapped!</strong> You missed: “${esc(lk.q)}”</p>
+      <p>The answer is in the <mark>highlighted</mark> part of the notes. Reread it ${ready ? "" : `(the timer runs while it is on your screen: ${fmt(left)} left)`} and then play for the court again with new questions.</p>
+      <div class="btnrow"><button class="btn alt" id="showHl">Show me the highlighted part</button><button class="btn" id="again" ${ready ? "" : "disabled"}>Play again</button></div></div>`;
+    $("#showHl").onclick = () => go(document.getElementById(lk.ref));
+    $("#again").onclick = () => { const el = document.getElementById(lk.ref); if(el) el.classList.remove("missed"); ls.race.lock = null; save(); updatePill(); renderPool(); startRace(); };
+    return;
+  }
+  if(R){ drawQ(); return; }
+  sec.innerHTML = `<div class="race">${road(6)}
+    <p><strong>🏰 Ready to play for the court?</strong> Answer ${RACE_LEN} questions in a row to reach the castle. You have ${RACE_SECONDS} seconds for each one. A wrong answer snaps a string and sends you back to reread.</p>
+    <button class="btn" id="startRace">Start the performance</button></div>`;
+  $("#startRace").onclick = startRace;
+}
+function pickQuestions(lane){
+  const seen = L(lane.id).race.seen;
+  return lane.bank.map((q, n) => n).map(n => ({n, s: seen[n] || 0, r: Math.random()})).sort((x, y) => x.s - y.s || x.r - y.r).slice(0, RACE_LEN).map(x => x.n);
+}
+function startRace(){
+  R = {qs: pickQuestions(cur), idx: 0, busy: false};
+  renderRace();
+  $("#raceSec").scrollIntoView({behavior: RM ? "auto" : "smooth", block: "start"});
+}
+function drawQ(){
+  const lane = cur, ls = L(lane.id), n = R.qs[R.idx], q = lane.bank[n];
+  ls.race.seen[n] = (ls.race.seen[n] || 0) + 1; save();
+  const opts = shuffle([q[1]].concat(q[2]));
+  const pos = 6 + R.idx / RACE_LEN * 80;
+  $("#raceSec").innerHTML = `<div class="race">
+    <div class="race-meta"><span>Question ${R.idx + 1} of ${RACE_LEN}</span><span id="secs">${RACE_SECONDS}s</span></div>
+    ${road(pos)}
+    <div class="timer" id="timer"><div></div></div>
+    <div class="race-card" style="margin-top:12px"><p class="race-q">${esc(q[0])}</p><div class="opts" id="raceOpts"></div><div class="feedback" id="raceFb" aria-live="polite"></div></div></div>`;
+  const box = $("#raceOpts");
+  opts.forEach(t => { const b = Object.assign(document.createElement("button"), {className: "opt", textContent: t}); b.onclick = () => answer(t, b); box.appendChild(b); });
+  box.firstChild.focus({preventScroll: true});
+  const start = performance.now(), bar = $("#timer > div");
+  clearInterval(raceTimer);
+  raceTimer = setInterval(() => {
+    if(document.hidden) return;
+    const left = Math.max(0, RACE_SECONDS - (performance.now() - start) / 1000);
+    bar.style.width = (left / RACE_SECONDS * 100) + "%";
+    $("#timer").classList.toggle("low", left < 6);
+    $("#secs").textContent = Math.ceil(left) + "s";
+    if(left <= 0) answer(null, null);
+  }, 100);
+}
+function answer(t, btn){
+  if(!R || R.busy) return; R.busy = true; clearInterval(raceTimer);
+  const lane = cur, ls = L(lane.id), n = R.qs[R.idx], q = lane.bank[n], ok = t === q[1];
+  $$("#raceOpts .opt").forEach(b => { b.disabled = true; });
+  const fb = $("#raceFb"), tr = $("#raceTr");
+  if(ok){
+    btn.classList.add("ok"); fb.className = "feedback good"; fb.textContent = "Beautifully played!";
+    tr.style.left = (6 + (R.idx + 1) / RACE_LEN * 80) + "%";
+    setTimeout(() => { R.idx++; R.busy = false; if(R.idx < RACE_LEN) drawQ(); else finishRace(); }, 1400);
+  } else {
+    if(btn) btn.classList.add("bad");
+    fb.className = "feedback bad"; fb.textContent = (t === null ? "Time’s up!" : "Not quite!") + " A string snapped. Back to practice.";
+    ls.race.misses++;
+    const ref = pid(lane, q[3]);
+    ls.race.log.push({q: q[0], timeout: t === null});
+    ls.race.lock = {ref, q: q[0], need: teacher ? 0 : rereadNeed(document.getElementById(ref)), seen: 0};
+    save(); renderPool();
+    tr.style.left = "6%";
+    setTimeout(() => {
+      R = null; renderRace();
+      const el = document.getElementById(ref); if(el){ el.classList.add("missed"); go(el); }
+      updatePill();
+    }, 1700);
+  }
+}
+function rereadNeed(el){ return el ? Math.min(30, Math.max(10, Math.round(words(el) / 200 * 60))) : 10; }
+function finishRace(){
+  const lane = cur, ls = L(lane.id);
+  ls.race.done = true; st.last = lane.id; R = null; save(); renderPool(); renderRace(); updatePill();
+  toast(`${lane.city} finished! The letter ${lane.letter} is in your code.`);
+  if(LANES.every(laneComplete)) setTimeout(openFinalLap, 2200);
+}
+
+/* ================= TICKER (reading and rereading timers) ================= */
+function updatePill(){
+  const pill = $("#pill"); if(!cur){ pill.hidden = true; return; }
+  const lk = curLock(L(cur.id));
+  if(!lk){ pill.hidden = true; return; }
+  const vis = refsOf(lk).some(id => visible(document.getElementById(id)));
+  pill.hidden = false;
+  pill.textContent = vis ? `📖 Reread the highlighted part: ${fmt(lk.need - lk.seen)} left` : `⏸ Reread timer paused (${fmt(lk.need - lk.seen)} left). Tap here to go to the highlighted part.`;
+}
+$("#pill").onclick = () => { const lk = cur && curLock(L(cur.id)); if(lk) go(document.getElementById(refsOf(lk)[0])); };
+function checkEnd(){
+  if(!cur || !$("#laneDlg").open) return;
+  const ls = L(cur.id); if(ls.readDone || ls.end) return;
+  if(visible($("#endmark"))){ ls.end = true; save(); updateReadbar(); }
+}
+$("#laneDlg").addEventListener("scroll", checkEnd, {passive: true});
+setInterval(() => {
+  if(!cur || !$("#laneDlg").open || document.hidden) return;
+  const ls = L(cur.id);
+  if(!ls.readDone){
+    if($$("#readSec .card").some(visible)){ ls.read++; save(); }
+    checkEnd(); updateReadbar();
+  }
+  if(ls.alock && ls.alock.seen >= ls.alock.need){ unlockAct(); }
+  const lk = curLock(ls);
+  if(lk){
+    if(refsOf(lk).some(id => visible(document.getElementById(id)))){ lk.seen++; save(); }
+    if(lk === ls.alock){ if(lk.seen >= lk.need) unlockAct(); else updateLockNote(); }
+    else if(lk.seen >= lk.need){ renderRace(); renderPool(); }
+    else renderRaceLockText(lk);
+  }
+  updatePill();
+}, 1000);
+function renderRaceLockText(lk){
+  const btn = $("#again"); if(!btn) return;
+  const p = btn.closest(".race").querySelectorAll("p")[1];
+  if(p) p.innerHTML = `The answer is in the <mark>highlighted</mark> part of the notes. Reread it (the timer runs while it is on your screen: ${fmt(lk.need - lk.seen)} left) and then play for the court again with new questions.`;
+}
+
+/* ================= HOME TO LONDON: SHORT ANSWERS ================= */
+function saReady(){ return SHORT.every((q, i) => teacher || wc((st.sa || {})[i]) >= SA_MIN); }
+function openFinalLap(){
+  closeLane(); st.sa = st.sa || {};
+  const body = $("#saBody");
+  body.innerHTML = `<div class="journal-entry"><p>London, 1612. At last, King James I has made me one of his royal lute musicians. Before you unpack, tell me what you learned on our travels.</p><p style="text-align:right">— J. D.</p></div>
+    <p>All five cities are done! Answer these four questions in your own words. Write at least ${SA_MIN} words for each one (one or two sentences). Use the sentence starter in each box if it helps, and look back at the cities if you need to. Your teacher will read and grade them. Your answers save automatically.</p>` +
+    SHORT.map((q, i) => `<div class="sa"><label for="sa${i}"><b>${i + 1}.</b> ${esc(q.q)}</label><textarea id="sa${i}" rows="3" placeholder="Sentence starter: ${esc(q.start)}"></textarea><p class="small sa-count" id="sac${i}"></p></div>`).join("") +
+    `<button class="btn" id="saSubmit">Submit my answers and arrive in London</button><p class="feedback" id="saMsg"></p>`;
+  SHORT.forEach((q, i) => {
+    const t = $("#sa" + i); t.value = st.sa[i] || "";
+    const upd = () => { const n = wc(t.value); $("#sac" + i).textContent = n >= SA_MIN ? `✓ ${n} words` : `${n} of ${SA_MIN} words`; $("#sac" + i).style.color = n >= SA_MIN ? "var(--good)" : ""; $("#saSubmit").disabled = !saReady(); };
+    t.addEventListener("input", () => { st.sa[i] = t.value; save(); upd(); });
+    upd();
+  });
+  $("#saSubmit").onclick = () => {
+    if(!saReady()){ $("#saMsg").className = "feedback bad"; $("#saMsg").textContent = `Each answer needs at least ${SA_MIN} words.`; return; }
+    st.saDone = true; save(); $("#saDlg").close(); touchWall();
+  };
+  renderPool();
+  const d = $("#saDlg"); if(!d.open) d.showModal();
+}
+$("#saBtn").onclick = openFinalLap;
+$("#saClose").onclick = () => $("#saDlg").close();
+
+/* ================= FINISH ================= */
+function touchWall(){
+  if(!st.finished){ st.finished = Date.now(); save(); }
+  closeLane(); renderPool(); openWall(!st.autoDl);
+}
+function minutesIn(){ return st.started ? Math.max(1, Math.round(((st.finished || Date.now()) - st.started) / 60000)) : null; }
+function openWall(autoDownload){
+  const rows = LANES.map(l => `<tr><td>${esc(l.city)}: ${esc(l.title)}</td><td class="num">${laneGrade(l)}%</td></tr>`).join("");
+  $("#wallBody").innerHTML = `
+    <div class="road">${castleSVG()}<div class="traveler" id="wallTr" style="left:6%">${luteIcon()}</div></div>
+    <p style="font-size:20px"><strong>Well traveled, ${esc(st.name)}!</strong> You visited all five cities${minutesIn() ? ` in about ${minutesIn()} minute${minutesIn() === 1 ? "" : "s"}` : ""}, and Dowland’s lute is fully strung.</p>
+    <table class="results"><thead><tr><th>City</th><th class="num">Grade</th></tr></thead><tbody>${rows}<tr class="total"><td>Overall</td><td class="num">${overall()}%</td></tr></tbody></table>
+    <p class="small">Each city starts at 100: minus 10 for each missed court question and 2 for each activity item missed on the first try (lowest city grade 50). Your visual analysis and four short answers are in your report for your teacher to grade.</p>
+    <p><strong>Your secret code for the Canvas Final Check:</strong></p>
+    <div class="bigcode">${CODE}</div>
+    <p class="small">Lachrimae means “tears”: Dowland would approve of this code.</p>
+    <p><strong>Turn in your report:</strong> download it as a PDF, then upload the PDF to the Canvas assignment for this lesson.</p>
+    <div class="btnrow"><button class="btn" id="pdfBtn">Download my report (PDF)</button><button class="btn alt" id="printBtn">Print or save as PDF instead</button></div>
+    <p class="feedback" id="pdfMsg" aria-live="polite"></p>`;
+  $("#pdfBtn").onclick = downloadPDF;
+  $("#printBtn").onclick = printReport;
+  const d = $("#wallDlg"); if(!d.open) d.showModal();
+  setTimeout(() => { const s = $("#wallTr"); if(s) s.style.left = "86%"; }, 200);
+  if(autoDownload) setTimeout(() => { if(downloadPDF()){ st.autoDl = true; save(); } }, 900);
+}
+$("#wallClose").onclick = () => $("#wallDlg").close();
+$("#resultsBtn").onclick = () => openWall(false);
+
+function reportLines(){
+  const out = [], P = (t, o) => out.push(Object.assign({t}, o || {}));
+  P("Dowland's European Tour: Lesson Report", {size: 17, bold: true, gap: 6});
+  P("Fine Arts Survey - The Renaissance, Part 2", {size: 11});
+  P(`Name: ${st.name}`, {bold: true, gap: 6});
+  P(`Finished: ${new Date(st.finished || Date.now()).toLocaleString()}`);
+  if(minutesIn()) P(`Time in the lesson: about ${minutesIn()} minute${minutesIn() === 1 ? "" : "s"}`);
+  P(`Overall grade: ${overall()}%`, {bold: true});
+  P(`Secret code for the Canvas Final Check: ${CODE}`);
+  LANES.forEach(l => {
+    const ls = L(l.id);
+    P(`${l.city}: ${l.title}  -  ${laneGrade(l)}%`, {size: 13, bold: true, gap: 12});
+    P(`Reading time: ${fmt(ls.read)} (minimum ${fmt(ls.need || 0)})`);
+    l.acts.forEach((a, i) => {
+      const s = ls.acts[i] || {};
+      if(a.type === "write") P(`${a.title.replace(/^Try it: /, "Try it - ")}: ${s.done ? "written (see below)" : "not finished"}`);
+      else P(`${a.title.replace(/^Try it: /, "Try it - ")}: ${s.first || 0} of ${a.max} correct on the first try`);
+    });
+    (ls.alog || []).forEach(e => P(`   Reread after a wrong answer (${e.act.replace(/^Try it: /, "")}): ${e.item}`, {size: 10}));
+    const m = ls.race.misses;
+    P(`Playing for the court: ${m === 0 ? "no misses" : m + (m === 1 ? " miss" : " misses")}`);
+    ls.race.log.forEach(e => P(`   Missed and reread: ${e.q}${e.timeout ? " (time ran out)" : ""}`, {size: 10}));
+  });
+  const fl = LANES.find(l => l.id === "florence"), wi = fl.acts.findIndex(a => a.type === "write"), wa = fl.acts[wi], ws = L("florence").acts[wi] || {};
+  P("Visual analysis (graded by your teacher)", {size: 13, bold: true, gap: 12});
+  const art = ws.pick === undefined || ws.pick === null ? "(none chosen)" : (wa.choices[ws.pick].file ? wa.choices[ws.pick].name : (ws.other || "(not named)"));
+  P(`Artwork: ${art}`, {bold: true, gap: 4});
+  wa.fields.forEach(([name], k) => { P(`${name}:`, {bold: true, gap: 4}); P(((ws.text || {})[k] || "(no answer)").trim()); });
+  P("Short answers (graded by your teacher)", {size: 13, bold: true, gap: 12});
+  SHORT.forEach((q, i) => { P(`${i + 1}. ${q.q}`, {bold: true, gap: 6}); P(((st.sa || {})[i] || "(no answer)").trim()); });
+  P("Grading: each city starts at 100, minus 10 for each missed court question and 2 for each activity item missed on the first try (lowest city grade 50). The overall grade is the average of the five cities.", {size: 10, gap: 12});
+  P("Upload this PDF to the Canvas assignment for this lesson.", {bold: true, gap: 4});
+  return out;
+}
+function plain(t){ return String(t).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, "-").replace(/…/g, "...").replace(/[^\x00-\xFF]/g, ""); }
+function fileName(){ return ("Dowland European Tour - " + st.name).replace(/[^\w\- ]+/g, "").trim() + ".pdf"; }
+function downloadPDF(){
+  const msg = $("#pdfMsg");
+  if(!(window.jspdf && window.jspdf.jsPDF)){ if(msg){ msg.className = "feedback bad"; msg.textContent = "The PDF maker didn’t load. Use “Print or save as PDF instead” and choose Save as PDF."; } return false; }
+  try{
+    const doc = new window.jspdf.jsPDF({unit: "pt", format: "letter"});
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 54; let y = M;
+    reportLines().forEach(l => {
+      const size = l.size || 11; doc.setFont("helvetica", l.bold ? "bold" : "normal"); doc.setFontSize(size);
+      y += l.gap || 0;
+      doc.splitTextToSize(plain(l.t), W - 2 * M).forEach(line => {
+        if(y + size > H - M){ doc.addPage(); y = M; }
+        doc.text(line, M, y + size); y += size * 1.35;
+      });
+    });
+    doc.save(fileName());
+    if(msg){ msg.className = "feedback good"; msg.textContent = `Downloaded “${fileName()}”. Check your Downloads folder, then upload it to Canvas.`; }
+    return true;
+  }catch(e){ if(msg){ msg.className = "feedback bad"; msg.textContent = "The download was blocked. Use “Print or save as PDF instead” and choose Save as PDF."; } return false; }
+}
+function printReport(){
+  let div = $("#printReport");
+  if(!div){ div = document.createElement("div"); div.id = "printReport"; document.body.appendChild(div);
+    const css = document.createElement("style"); css.textContent = "#printReport{display:none}@media print{body>*:not(#printReport){display:none!important}#printReport{display:block;font-family:Arial,sans-serif;color:#000;padding:0 8px}#printReport p{margin:3px 0}}"; document.head.appendChild(css); }
+  div.innerHTML = reportLines().map(l => `<p style="font-size:${(l.size || 11) + 1}px;${l.bold ? "font-weight:700;" : ""}margin-top:${(l.gap || 0) + 3}px">${esc(l.t)}</p>`).join("");
+  window.print();
+}
+
+/* ================= PICTURE ZOOM ================= */
+let zoomFrom = null;
+$("#laneBody").addEventListener("click", e => {
+  const b = e.target.closest(".zoom"); if(!b) return;
+  e.preventDefault();
+  const img = $("img", b); zoomFrom = b;
+  $("#zoomImg").src = b.dataset.full || img.src; $("#zoomImg").alt = img.alt; $("#zoomCap").textContent = b.dataset.cap;
+  $("#zoomDlg").showModal();
+});
+$("#zoomClose").onclick = () => $("#zoomDlg").close();
+$("#zoomDlg").addEventListener("click", e => { if(e.target.id === "zoomDlg" || e.target.id === "zoomImg") $("#zoomDlg").close(); });
+$("#zoomDlg").addEventListener("close", () => { if(zoomFrom) zoomFrom.focus(); });
+
+/* ================= START ================= */
+$("#laneClose").onclick = closeLane;
+$("#laneDlg").addEventListener("close", () => { clearInterval(raceTimer); R = null; cur = null; stopSound(); $("#pill").hidden = true; renderPool(); });
+$("#signinForm").addEventListener("submit", e => {
+  const n = $("#nameIn").value.trim();
+  if(!n){ e.preventDefault(); return; }
+  st.name = n; st.started = st.started || Date.now(); save(); renderPool();
+});
+$("#signin").addEventListener("cancel", e => { if(!st.name) e.preventDefault(); });
+$("#resetBtn").onclick = () => {
+  if(confirm("Erase all progress on this device and start over?")){
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    st = fresh(); LANES.forEach(l => l.acts.forEach(a => { delete a._order; delete a._cur; delete a._o; delete a._sel; delete a._mk; delete a._om; delete a._bad; }));
+    renderPool(); $("#signin").showModal();
+  }
+};
+renderWords(); buildMap(); renderPool();
+if(!st.name) $("#signin").showModal();
+else if(LANES.every(laneComplete) && !st.finished) openFinalLap();
+</script>
+</body>
+</html>

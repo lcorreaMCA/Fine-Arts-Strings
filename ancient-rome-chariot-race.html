@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ancient Roman Art: Chariot Race at the Circus Maximus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<style>
+:root{
+  --sand:#EAD9B0; --sand-dark:#D2BC87; --sand-line:#C9AE73;
+  --marble:#FBF8F1; --marble-vein:#ECE5D6;
+  --terra:#A3412D; --terra-dark:#7A2E1F;
+  --board:#2E1F17; --gold:#E2B43C; --gold-dark:#A57E16;
+  --ink:#2B2019; --ink-soft:#5E4B3C; --paper:#FFFFFF;
+  --good:#2E7D4F; --miss:#B8372A; --hl:#FFE27A;
+  --horse:#7A4A2A; --horse-far:#5A3620; --skin:#C98B5E; --wood:#8A5A2B;
+  --display:"Cinzel","Trajan Pro","Times New Roman",serif;
+  --body:"Atkinson Hyperlegible",Verdana,Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--body);color:var(--ink);font-size:17px;line-height:1.55;
+  background-color:var(--marble);
+  background-image:linear-gradient(115deg,transparent 0 46%,var(--marble-vein) 46% 47%,transparent 47% 100%),linear-gradient(25deg,transparent 0 70%,var(--marble-vein) 70% 70.6%,transparent 70.6% 100%);
+  background-size:520px 520px,700px 700px;
+}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+
+/* Scoreboard */
+.board{background:var(--board);color:#fff;border-radius:14px;padding:16px 20px;display:grid;grid-template-columns:1fr auto;gap:10px 24px;align-items:center;box-shadow:0 6px 0 #1a110c;border-top:6px solid var(--terra)}
+.board h1{font-family:var(--display);font-weight:800;font-size:clamp(22px,3.6vw,34px);line-height:1.08;margin:0;color:var(--gold);letter-spacing:.5px}
+.board .sub{margin:6px 0 0;color:#eadcc8;font-size:15px}
+.board .right{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.stat{text-align:center}
+.stat b{display:block;font-family:var(--display);font-weight:800;font-size:26px;color:#fff;line-height:1}
+.stat span{font-size:13px;color:#eadcc8}
+.code{display:flex;gap:6px}
+.code i{font-style:normal;width:36px;height:46px;border-radius:6px;background:#1c130e;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:22px;color:#6f5a49;border:2px solid #4a3527}
+.code i.on{color:var(--gold);border-color:var(--gold);background:#3a2619}
+.driver-name{grid-column:1/-1;font-size:14px;color:#eadcc8;margin:0}
+.results-btn{font-family:var(--display);font-weight:800;font-size:15px;background:var(--gold);color:var(--board);border:0;border-radius:10px;padding:10px 14px;cursor:pointer;box-shadow:0 4px 0 var(--gold-dark)}
+
+/* Circus Maximus map */
+.circus{margin-top:22px;background:var(--paper);border-radius:16px;padding:14px 16px;box-shadow:0 3px 0 var(--sand-dark);display:grid;grid-template-columns:1fr 250px;gap:16px;align-items:center}
+.circus svg{width:100%;height:auto;display:block}
+.circus h2{font-family:var(--display);font-weight:800;font-size:19px;margin:0 0 6px;color:var(--terra-dark)}
+.standings{list-style:none;margin:0;padding:0}
+.standings li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--sand-line);font-size:15px}
+.standings li:last-child{border-bottom:0}
+.standings .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--board);flex:none}
+.standings .you{font-weight:700}
+.standings .lapn{margin-left:auto;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.tok text{font-family:var(--body);font-weight:700;font-size:15px;text-anchor:middle;dominant-baseline:central}
+.tok-you circle.ring{fill:none;stroke:var(--gold);stroke-width:5}
+.legend-you{display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid var(--gold);vertical-align:-2px}
+.youtag{font-family:var(--display);font-weight:800;font-size:16px;fill:var(--board);text-anchor:middle}
+.egg{fill:#d8cbb0;stroke:#9c8661;stroke-width:2;transition:fill .5s}
+.egg.on{fill:var(--gold);stroke:var(--gold-dark)}
+
+/* Lap rows */
+.laps{margin-top:22px;border-radius:18px;padding:10px 0;position:relative;overflow:hidden;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 3px,transparent 3px 26px),linear-gradient(180deg,var(--sand) 0%,var(--sand-dark) 100%);
+  border:8px solid var(--terra);box-shadow:0 0 0 2px var(--terra-dark),0 10px 24px rgba(46,31,23,.25)}
+.divider{height:8px;margin:0 12px;border-radius:4px;background:repeating-linear-gradient(90deg,#fff 0 18px,var(--terra) 18px 36px);opacity:.85}
+.lap{position:relative;display:grid;grid-template-columns:72px 1fr 64px;align-items:center;min-height:150px;width:100%;border:0;background:transparent;text-align:left;cursor:pointer;padding:0 12px;color:var(--ink)}
+.lap:hover .lap-title,.lap:focus-visible .lap-title{text-decoration:underline;text-underline-offset:4px}
+.lap.locked{cursor:not-allowed}
+.lap.locked .lap-body,.lap.locked .gate{opacity:.5}
+.gate{width:58px;height:70px;border-radius:30px 30px 6px 6px;background:var(--marble);color:var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:16px;line-height:1.05;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.18);border:3px solid var(--lc)}
+.gate small{display:block;font-size:11px;letter-spacing:1px}
+.lap-body{position:relative;padding:8px 10px 8px 14px;min-width:0}
+.lap-title{display:block;font-family:var(--display);font-weight:800;font-size:clamp(17px,2.4vw,23px);line-height:1.12;color:var(--board)}
+.lap-desc{display:block;margin:4px 0 6px;font-size:15px;color:var(--ink-soft);max-width:60ch}
+.status{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:20px;background:rgba(255,255,255,.55)}
+.lap.complete .status{background:var(--good);color:#fff}
+.track{position:relative;display:block;height:58px;margin-top:4px}
+.track::before{content:"";position:absolute;left:0;right:0;top:78%;height:4px;background:var(--sand-line);border-radius:2px}
+.post{height:84px;width:52px;border-radius:8px 8px 4px 4px;background:var(--marble);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:24px;color:#c4b59a;box-shadow:inset 0 0 0 4px var(--sand-line)}
+.lap.complete .post{color:var(--board);box-shadow:inset 0 0 0 4px var(--gold);background:#fff6d8}
+
+/* Chariot sprite */
+.ch-wrap{position:absolute;top:50%;width:132px;height:56px;transform:translate(-50%,-50%);transition:left 1.4s ease-in-out;pointer-events:none}
+.ch-wrap svg{width:100%;height:100%;overflow:visible;display:block;transition:transform .35s}
+.ch-wrap.back svg{transform:scaleX(-1)}
+.ch .tunic{fill:var(--tc,#A3412D)}
+.ch .skin{fill:var(--skin)}
+.ch .car{fill:var(--tc,#A3412D);stroke:var(--board);stroke-width:1.4}
+.ch .rim{fill:none;stroke:var(--wood);stroke-width:3}
+.ch .spokes line{stroke:var(--wood);stroke-width:1.6}
+.ch .hub{fill:var(--wood)}
+.ch .horse{fill:var(--horse)}
+.ch .horse.far{fill:var(--horse-far)}
+.ch .mane{fill:#3b2414}
+.ch .rein{stroke:#3b2414;stroke-width:1;fill:none}
+.ch .dust circle{fill:#cbb27b;opacity:0}
+.ch .spokes{transform-box:fill-box;transform-origin:center}
+.ch .leg{transform-box:fill-box;transform-origin:50% 0}
+.ch-wrap.go .spokes{animation:spin .5s linear infinite}
+.ch-wrap.go .leg.a{animation:gallop .36s ease-in-out infinite alternate}
+.ch-wrap.go .leg.b{animation:gallop .36s ease-in-out infinite alternate-reverse}
+.ch-wrap.go .bodyg{animation:bob .36s ease-in-out infinite alternate}
+.ch-wrap.go .dust circle{animation:dust .7s ease-out infinite}
+.ch-wrap.go .dust circle:nth-child(2){animation-delay:-.35s}
+.ch-wrap.go .dust circle:nth-child(3){animation-delay:-.18s}
+.ch-wrap.idle svg{animation:idle 2.6s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes gallop{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-1.6px)}}
+@keyframes dust{0%{opacity:.85;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(-14px,-6px) scale(1.4)}}
+@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.ch-wrap.back.idle svg{animation:none}
+
+/* Below track */
+.deck-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:18px;margin-top:22px;align-items:start}
+.panel{background:var(--paper);border-radius:14px;padding:16px 20px;box-shadow:0 3px 0 var(--sand-dark)}
+.panel h2{font-family:var(--display);font-weight:800;font-size:19px;margin:0 0 8px;color:var(--terra-dark)}
+.panel ol{margin:0;padding-left:20px}
+.panel li{margin:4px 0}
+dl.words{margin:0;columns:2 260px;column-gap:28px}
+dl.words dt{font-weight:700;margin-top:8px;break-after:avoid}
+dl.words dd{margin:0;color:var(--ink-soft);break-inside:avoid}
+.small{font-size:14px;color:var(--ink-soft)}
+.linkish{background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;padding:0;font-size:14px}
+mark,.missed{background:var(--hl)!important;color:var(--ink)!important;box-shadow:0 0 0 5px var(--hl);border-radius:3px}
+
+/* Dialogs */
+dialog{border:0;padding:0;border-radius:16px;max-width:880px;width:calc(100% - 24px);max-height:calc(100vh - 24px);color:var(--ink);background:var(--paper);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(46,31,23,.74)}
+.dlg-head{position:sticky;top:0;z-index:5;background:var(--lc,var(--board));color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dlg-head h2{font-family:var(--display);font-weight:800;margin:0;font-size:clamp(18px,3vw,24px);line-height:1.12}
+.close{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700}
+.dlg-top{position:sticky;top:0;z-index:6}
+.dlg-top .dlg-head{position:static}
+.pill[hidden]{display:none}
+.pill{display:block;margin:0;background:var(--hl);color:var(--ink);font-weight:700;padding:8px 18px;border:0;width:100%;text-align:left;cursor:pointer;font-size:15px}
+.dlg-body{padding:18px 22px 26px}
+.dlg-body h3{font-family:var(--display);font-weight:800;font-size:19px;color:var(--terra-dark);margin:28px 0 10px}
+.dlg-body h3:first-child{margin-top:4px}
+.card{border-left:6px solid var(--lc);background:#fbf6ec;border-radius:0 10px 10px 0;padding:12px 16px;margin:12px 0}
+.card h4{margin:0 0 4px;font-size:18px}
+.card p{margin:8px 0;max-width:72ch}
+.figs{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 4px;align-items:flex-start}
+figure{margin:0;flex:1 1 230px;max-width:100%}
+figure[hidden]{display:none}
+.zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px}
+.zoom:hover img,.zoom:focus-visible img{outline:3px solid var(--terra);outline-offset:2px}
+figure img{width:100%;max-height:340px;object-fit:contain;border-radius:8px;display:block;background:#efe6d3}
+figcaption{font-size:14px;color:var(--ink-soft);margin-top:4px;max-width:72ch}
+dialog.zoom-dlg{background:#1f1510;color:#fff;max-width:min(92vw,820px);width:auto;padding:14px 14px 10px;text-align:center}
+dialog.zoom-dlg::backdrop{background:rgba(20,12,8,.9)}
+#zoomImg{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:6px;cursor:zoom-out}
+#zoomCap{margin:10px 0 0;font-weight:700;max-width:70ch;margin-left:auto;margin-right:auto}
+.zoom-close{display:block;margin:0 0 10px auto;background:rgba(255,255,255,.18)}
+.readbar{border-radius:12px;background:var(--board);color:#fff;padding:14px 16px;margin-top:16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.readbar p{margin:0}
+.meter{height:10px;border-radius:5px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:6px;min-width:200px}
+.meter span{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.readbar .btn{background:var(--gold);color:var(--board);margin:0}
+.sa{margin:16px 0}
+.sa label{display:block;margin-bottom:6px;max-width:72ch}
+.sa textarea{width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--sand-dark);font:inherit;resize:vertical}
+.sa textarea:focus{border-color:var(--terra);outline:none}
+.sa-count{margin:4px 0 0}
+.locknote{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--hl);font-weight:700;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.locknote .btn{margin:0;background:#fff;color:var(--ink)}
+.locked-box{border:2px dashed var(--sand-dark);border-radius:12px;padding:16px;color:var(--ink-soft);background:#fdfaf3}
+.act{border:2px solid var(--sand-dark);border-radius:12px;padding:14px 16px;margin:14px 0;background:#fff}
+.act.done{border-color:var(--good)}
+.act.optional{border-style:dashed}
+.act-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.act-head h4{margin:0;font-size:18px}
+.badge{font-size:13px;font-weight:700;padding:2px 10px;border-radius:20px;background:#f3ecdc;color:var(--ink-soft)}
+.act.done .badge{background:var(--good);color:#fff}
+.act p{margin:8px 0;max-width:72ch}
+.row{display:grid;grid-template-columns:1fr minmax(170px,290px);gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--sand-dark)}
+.row:last-of-type{border-bottom:0}
+.row select{padding:8px;border-radius:8px;border:2px solid var(--sand-dark);background:#fff;width:100%}
+.row.ok select{border-color:var(--good);background:#eaf6ee}
+.row.bad select{border-color:var(--miss);background:#fbecea}
+.btn{background:var(--board);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn.alt{background:#f3ecdc;color:var(--ink)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.feedback{margin-top:8px;font-weight:700;min-height:1.4em}
+.feedback.good{color:var(--good)}
+.feedback.bad{color:var(--miss)}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{text-align:left;border:2px solid var(--sand-dark);background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--terra)}
+.opt.ok{border-color:var(--good);background:#eaf6ee}
+.opt.bad{border-color:var(--miss);background:#fbecea}
+.order-list{list-style:none;padding:0;margin:8px 0}
+.order-list li{display:flex;align-items:center;gap:8px;border:2px solid var(--sand-dark);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}
+.order-list li.ok{border-color:var(--good);background:#eaf6ee}
+.order-list li.bad{border-color:var(--miss);background:#fbecea}
+.order-list li span{flex:1}
+.mv{border:0;background:#f3ecdc;border-radius:6px;width:34px;height:34px;cursor:pointer;font-weight:700}
+.video{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:var(--board);margin:8px 0}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btnrow .btn{margin-top:4px}
+
+/* Sprint */
+.race{margin-top:18px;padding:16px;border-radius:12px;background:var(--board);color:#fff}
+.race p{margin:6px 0}
+.race .btn{background:var(--gold);color:var(--board);font-family:var(--display);font-weight:800}
+.race .btn.alt{background:rgba(255,255,255,.15);color:#fff;font-family:var(--body);font-weight:700}
+.strip{position:relative;height:100px;border-radius:12px;margin:10px 0 14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 3px,transparent 3px 22px),linear-gradient(180deg,var(--sand),var(--sand-dark));overflow:hidden}
+.strip::after{content:"";position:absolute;left:0;right:0;bottom:12px;height:3px;background:var(--sand-line)}
+.strip .meta-post{position:absolute;top:10px;bottom:10px;width:14px;border-radius:7px 7px 2px 2px;background:var(--marble);box-shadow:inset 0 0 0 2px var(--sand-line)}
+.strip .meta-post.start{left:6px}
+.strip .meta-post.finish{right:6px;background:repeating-linear-gradient(180deg,#fff 0 8px,var(--board) 8px 16px)}
+.strip .ch-wrap{width:176px;height:76px;top:46%}
+.race-card{background:#fff;color:var(--ink);border-radius:10px;padding:12px 14px}
+.timer{height:14px;border-radius:7px;background:rgba(255,255,255,.2);overflow:hidden}
+.timer > div{height:100%;background:var(--gold);width:100%}
+.timer.low > div{background:var(--miss)}
+.race-meta{display:flex;justify-content:space-between;font-size:14px;color:#eadcc8;margin:6px 0 2px}
+.race-q{font-size:20px;font-weight:700;margin:4px 0}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--board);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.25);max-width:90vw}
+
+/* Check-in */
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 4px;border:0;padding:0}
+.teams legend{font-weight:700;margin-bottom:6px;padding:0}
+.team{display:flex;align-items:center;gap:10px;border:2px solid var(--sand-dark);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}
+.team input{accent-color:var(--terra)}
+.team:has(input:checked){border-color:var(--terra);background:#fbf1e8}
+.team .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--board);flex:none}
+
+/* Finish */
+.palm{font-size:46px;line-height:1;text-align:center;margin:4px 0}
+table.results{border-collapse:collapse;width:100%;margin:10px 0}
+table.results th,table.results td{border-bottom:1px solid var(--sand-dark);padding:8px;text-align:left}
+table.results td.num,table.results th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.results tr.total td{font-weight:700;border-top:2px solid var(--ink)}
+.bigcode{font-family:var(--display);font-weight:800;font-size:44px;color:var(--board);letter-spacing:8px;text-align:center;background:var(--gold);border-radius:12px;padding:6px;margin:10px 0}
+label.field{display:block;margin:10px 0}
+label.field input{display:block;width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--sand-dark);margin-top:4px}
+
+@media (max-width:760px){
+  .board{grid-template-columns:1fr}
+  .board .right{justify-content:flex-start}
+  .circus{grid-template-columns:1fr}
+  .deck-grid{grid-template-columns:1fr}
+  .lap{grid-template-columns:50px 1fr 44px;min-height:146px;padding:0 8px}
+  .gate{width:44px;height:58px;font-size:13px}
+  .post{width:38px;height:70px;font-size:18px}
+  .lap-desc{display:none}
+  .ch-wrap{width:104px;height:44px}
+  .row{grid-template-columns:1fr}
+  .dlg-body{padding:14px 14px 22px}
+}
+@media (prefers-reduced-motion: reduce){
+  .ch-wrap{transition:none}
+  .ch-wrap .spokes,.ch-wrap .leg,.ch-wrap .bodyg,.ch-wrap .dust circle,.ch-wrap.idle svg{animation:none!important}
+}
+@media print{ body{background:#fff} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="board">
+    <div>
+      <h1>Chariot Race at the Circus Maximus</h1>
+      <p class="sub">Ancient Roman Art. Drive five laps in order. Each finished lap lights one golden egg on the spina and one letter of the finish code.</p>
+    </div>
+    <div class="right">
+      <div class="stat"><b id="lapsDone">0/5</b><span>laps finished</span></div>
+      <div>
+        <div class="code" aria-label="Finish code">
+          <i data-slot="0">?</i><i data-slot="1">?</i><i data-slot="2">?</i><i data-slot="3">?</i><i data-slot="4">?</i>
+        </div>
+        <div class="stat"><span>finish code</span></div>
+      </div>
+      <button class="results-btn" id="saBtn" hidden>Victory ceremony</button>
+      <button class="results-btn" id="resultsBtn" hidden>See my results</button>
+    </div>
+    <p class="driver-name" id="driverLine"></p>
+  </header>
+
+  <section class="circus" aria-label="The Circus Maximus: race standings">
+    <div><div id="circusMap"></div><p class="small" style="margin:6px 0 0;text-align:center">The wall in the middle is the <strong>spina</strong>. Romans counted laps with big markers on it; each lap you finish lights one golden egg.</p></div>
+    <div>
+      <h2>Standings</h2>
+      <ol class="standings" id="standings"></ol>
+      <p class="small" style="margin:8px 0 0">Your chariot has the <span class="legend-you"></span> gold ring. The rival chariots move while you work. Your place is just for fun; your grade comes from your answers.</p>
+    </div>
+  </section>
+
+  <section class="laps" id="laps" aria-label="The five laps"></section>
+
+  <div class="deck-grid">
+    <section class="panel">
+      <h2>How the race works</h2>
+      <ol>
+        <li>Drive the laps in order. Tap a lap to open it and read every card. The activities open when you finish reading.</li>
+        <li>Finish every “Try it” activity in the lap. A wrong answer sends you to reread the <mark>highlighted</mark> part of the notes before you can try again.</li>
+        <li>Win the sprint: 3 questions in a row, 20 seconds each. A wrong answer sends you back to the starting gate to reread the <mark>highlighted</mark> part, then you sprint again.</li>
+        <li>After Lap 5, the victory ceremony opens: answer four short questions in your own words. Then your report downloads as a PDF. Upload it to Canvas.</li>
+      </ol>
+      <p class="small">Your progress saves on this device. <button class="linkish" id="resetBtn">Start over</button></p>
+    </section>
+    <section class="panel">
+      <h2>Words to know</h2>
+      <dl class="words" id="words"></dl>
+    </section>
+  </div>
+</div>
+
+<!-- Check-in -->
+<dialog id="signin" style="--lc:var(--terra-dark)">
+  <form method="dialog" id="signinForm">
+    <div class="dlg-head"><h2>Charioteer check-in</h2></div>
+    <div class="dlg-body">
+      <p>Welcome to the Circus Maximus, the giant chariot-racing track of ancient Rome! Romans cheered for four teams: the Reds, the Whites, the Blues, and the Greens. Today you drive five laps, and on each lap you’ll discover what Roman art really looked like, and why much of what we picture is wrong.</p>
+      <label class="field">Your first and last name<input id="nameIn" required autocomplete="name"></label>
+      <fieldset class="teams" id="teamPick"><legend>Choose your team</legend></fieldset>
+      <button class="btn" value="go">Enter the starting gate</button>
+      <p class="feedback bad" id="signMsg"></p>
+    </div>
+  </form>
+</dialog>
+
+<!-- Lap -->
+<dialog id="lapDlg">
+  <div class="dlg-top">
+    <div class="dlg-head"><h2 id="lapTitle"></h2><button class="close" id="lapClose">Back to the track</button></div>
+    <button class="pill" id="pill" hidden></button>
+  </div>
+  <div class="dlg-body" id="lapBody"></div>
+</dialog>
+
+<!-- Victory ceremony -->
+<dialog id="saDlg" style="--lc:var(--terra-dark)">
+  <div class="dlg-head"><h2>Victory ceremony: short answers</h2><button class="close" id="saClose">Save and close</button></div>
+  <div class="dlg-body" id="saBody"></div>
+</dialog>
+
+<!-- Finish -->
+<dialog id="finDlg" style="--lc:var(--terra-dark)">
+  <div class="dlg-head"><h2>You crossed the finish line!</h2><button class="close" id="finClose">Close</button></div>
+  <div class="dlg-body" id="finBody"></div>
+</dialog>
+
+<!-- Image zoom -->
+<dialog id="zoomDlg" class="zoom-dlg" aria-label="Enlarged picture">
+  <button class="close zoom-close" id="zoomClose">Close ✕</button>
+  <img id="zoomImg" alt="">
+  <p id="zoomCap"></p>
+</dialog>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+/* ================= CONTENT ================= */
+const CODE = "PALMA";
+const LESSON = "Ancient Roman Art: Chariot Race";
+const RACE_SECONDS = 20;
+const RACE_LEN = 3;
+const SA_MIN = 10;
+const TEAMS = [
+  {id:"red", name:"Reds", color:"#C0392B", text:"#fff"},
+  {id:"white", name:"Whites", color:"#F4EFE4", text:"#2E1F17"},
+  {id:"blue", name:"Blues", color:"#2C5AA0", text:"#fff"},
+  {id:"green", name:"Greens", color:"#2E7D4F", text:"#fff"}
+];
+/* Rival pace: active minutes each rival needs for all five laps */
+const RIVAL_MINUTES = [19, 23, 27];
+
+const SHORT = [
+  {q:"Why do you think the idea of “white” Roman statues lasted for so long?", start:"I think the idea lasted so long because…"},
+  {q:"How does learning that the statues were painted change the way you picture ancient Rome?", start:"Now when I picture ancient Rome, I imagine…"},
+  {q:"How is a realistic Roman portrait different from a Greek one? Why did Romans like that style?", start:"Greek sculptors showed people… but Roman portraits… Romans liked this because…"},
+  {q:"Pick one artwork from the race (a portrait, the Colosseum, the Pantheon, a mosaic, or a fresco). Describe one detail you noticed in its picture.", start:"In the picture of …, I noticed…"}
+];
+
+const WORDS = [
+  ["Realism","Showing people and things the way they truly look, including flaws."],
+  ["Arch","A curved structure that holds up weight over an opening."],
+  ["Concrete","A strong building material the Romans used for domes and walls."],
+  ["Mosaic","A picture made from many small pieces of colored stone or glass."],
+  ["Tesserae","The tiny pieces used to make a mosaic."],
+  ["Fresco","A painting made on wet plaster, so the colors become part of the wall."],
+  ["Polychromy","Using many colors to paint a statue or building."]
+];
+
+/* Race bank items: [question, correct answer, [3 wrong answers], [card, paragraph] where the answer is] */
+const LAPS = [
+{
+  id:"scene", n:1, letter:"P", color:"#A3412D", dark:"#7A2E1F",
+  title:"Setting the Scene",
+  desc:"From a small city in Italy to an empire, and what Rome learned from the Greeks.",
+  cards:[
+    {h:"From small city to empire", p:[
+      "Ancient Rome began as a small city in Italy and grew into an empire that ruled much of Europe, North Africa, and the Middle East.",
+      "It lasted from about 750 BCE until the Western Empire fell in 476 CE."
+    ]},
+    {h:"Learning from the Greeks", p:[
+      "The Romans admired Greek art and often copied it, but they also created their own style.",
+      "Remember the Renaissance? Over a thousand years later, Renaissance artists studied Roman ruins and statues to “rebirth” these ideas."
+    ]}
+  ],
+  acts:[
+    {type:"order", title:"Try it: put Rome’s story in order", max:4,
+      intro:"Use the arrows to put these events in order, from earliest to latest.",
+      items:["Rome is a small city in Italy (about 750 BCE)","Rome rules an empire across Europe, North Africa, and the Middle East","The Western Empire falls (476 CE)","Renaissance artists study Roman ruins to “rebirth” their ideas"],
+      refs:[[0,0],[0,0],[0,1],[1,1]]},
+    {type:"mc", title:"Try it: Greek or Roman?", max:1,
+      q:"How did the Romans feel about Greek art?",
+      o:["They admired it and often copied it, but also created their own style","They thought it was ugly and destroyed it","They had never seen any Greek art","They only liked Greek music, not Greek art"], a:0, ref:[1,0],
+      after:"That is why Roman and Greek statues can look so alike, and why the differences tell us what Romans valued."}
+  ],
+  optional:{title:"Watch: Ancient Roman Art", yt:"etDKEw0swkM", note:"Optional. Watch it if you have time, here or at home. It does not count toward your lap."},
+  bank:[
+    ["Where did Ancient Rome begin?","As a small city in Italy",["As a colony in North Africa","As an island in Greece","As a port in the Middle East"],[0,0]],
+    ["At its biggest, the Roman Empire ruled much of…","Europe, North Africa, and the Middle East",["China and India","North and South America","Australia and Japan"],[0,0]],
+    ["About when did Rome begin?","About 750 BCE",["About 476 CE","About 79 CE","About 1500 CE"],[0,1]],
+    ["When did the Western Roman Empire fall?","476 CE",["750 BCE","79 CE","1400 CE"],[0,1]],
+    ["How did the Romans treat Greek art?","They admired and often copied it, but made their own style too",["They destroyed all of it","They never saw any Greek art","They only collected Greek paintings"],[1,0]],
+    ["Over a thousand years later, who studied Roman ruins and statues to “rebirth” these ideas?","Renaissance artists",["Jazz musicians","Cave painters","Romantic poets"],[1,1]]
+  ]
+},
+{
+  id:"portraits", n:2, letter:"A", color:"#8C5A1E", dark:"#6B4313",
+  title:"Realistic Portraits",
+  desc:"Wrinkles, warts, and heroes: how Roman sculptors showed real faces.",
+  cards:[
+    {h:"Real faces", p:[
+      "Greek sculptors usually showed people as perfect and idealized. Roman sculptors often did the opposite.",
+      "Many Roman portraits show real faces, including wrinkles, warts, and receding hairlines. This style, called realism, shows a person’s age and experience, which Romans saw as signs of wisdom and hard work."
+    ], imgs:[
+      {file:"Head old Roman Glyptothek Munich 320.jpg", alt:"Marble head of an older Roman man with a lined forehead and deep creases around his mouth", cap:"Visual art connection: head of an older Roman man, about 60 BCE (Glyptothek, Munich). Look for the lines on his forehead and around his mouth."}
+    ]},
+    {h:"Emperors as heroes", p:[
+      "Emperors, though, were often shown as young, strong, and heroic, to look powerful to their people."
+    ], imgs:[
+      {file:"Statue-Augustus.jpg", alt:"White marble statue of Emperor Augustus in armor, one arm raised as if speaking to a crowd", cap:"Visual art connection: the Augustus of Prima Porta, a statue of Rome’s first emperor (early 1st century CE, Vatican Museums). Augustus lived to about 75, but his statues always show him young and strong."}
+    ]}
+  ],
+  acts:[
+    {type:"match", title:"Try it: whose style is it?", max:5,
+      intro:"Choose the style that fits each description.",
+      options:["Greek: perfect and idealized","Roman realism","Roman emperor portrait"],
+      items:[
+        ["Shows a person as perfect, with no flaws","Greek: perfect and idealized",[0,0]],
+        ["Shows wrinkles, warts, and a receding hairline","Roman realism",[0,1]],
+        ["Shows a person’s age as a sign of wisdom and hard work","Roman realism",[0,1]],
+        ["Shows a ruler as young, strong, and heroic","Roman emperor portrait",[1,0]],
+        ["Made so the ruler would look powerful to the people","Roman emperor portrait",[1,0]]
+      ]},
+    {type:"mc", title:"Try it: look closely at the two portraits", max:1,
+      intro:"Look at the older man in the first card and Augustus in the second card. Tap a picture to make it bigger.",
+      q:"Which sentence best compares the two portraits?",
+      o:["The older man shows real wrinkles; Augustus is shown young and perfect","Both men are shown as young and perfect","Both men are shown with warts and wrinkles","Augustus is the one with the wrinkles"], a:0, ref:[1,0],
+      after:"Both are Roman, but they have different jobs: one honors a real person’s experience, the other makes a ruler look powerful."}
+  ],
+  bank:[
+    ["How did Greek sculptors usually show people?","As perfect and idealized",["With warts and wrinkles","As cartoons","Only as animals"],[0,0]],
+    ["Which details might you see on a realistic Roman portrait?","Wrinkles, warts, and receding hairlines",["Wings and halos","Perfect smooth skin","Bright cartoon colors"],[0,1]],
+    ["Why did Romans like portraits that showed age?","Age and experience were signs of wisdom and hard work",["Sculptors could not carve smooth faces","Older people paid more","It was a law"],[0,1]],
+    ["Showing people and things the way they truly look, flaws included, is called…","Realism",["Polychromy","Fresco","Tesserae"],[0,1]],
+    ["How were emperors often shown?","Young, strong, and heroic",["Old and tired","Laughing and silly","Only from behind"],[1,0]],
+    ["Why were emperors shown young and heroic?","To look powerful to their people",["Because they were all teenagers","To save marble","Because realism was against the law"],[1,0]]
+  ]
+},
+{
+  id:"builders", n:3, letter:"L", color:"#5E6B3A", dark:"#465028",
+  title:"Master Builders",
+  desc:"Arches, domes, and concrete: the Colosseum and the Pantheon.",
+  cards:[
+    {h:"Arches, domes, and concrete", p:[
+      "The Romans were brilliant builders. They used the arch, the dome, and a strong new material, concrete, to create huge buildings."
+    ]},
+    {h:"The Colosseum", p:[
+      "The Colosseum in Rome could hold about 50,000 people."
+    ], imgs:[
+      {file:"Colosseo 2020.jpg", alt:"The Colosseum in Rome, a giant oval stadium with rows of arches stacked on top of each other", cap:"Visual art connection: the Colosseum, opened in 80 CE. Look at the rows of arches stacked on top of each other all the way around."}
+    ]},
+    {h:"The Pantheon", p:[
+      "The Pantheon has a giant concrete dome with a round opening at the top, and it is still standing after almost 1,900 years."
+    ], imgs:[
+      {file:"Pantheon (Rome) - Dome interior.jpg", alt:"Looking straight up inside the Pantheon at its huge dome, with square patterns and a round opening of sky at the center", cap:"Visual art connection: looking up inside the Pantheon’s dome (finished about 125 CE). The round opening at the top lets in sunlight, and rain too!"}
+    ]}
+  ],
+  acts:[
+    {type:"match", title:"Try it: match the building words", max:5,
+      intro:"Choose the best description for each word.",
+      options:["A curved structure that holds up weight over an opening","A strong building material for domes and walls","A huge arena that held about 50,000 people","A building with a giant concrete dome and a round opening on top","A round roof, like the inside of a bowl turned upside down"],
+      items:[
+        ["Arch","A curved structure that holds up weight over an opening",[0,0]],
+        ["Concrete","A strong building material for domes and walls",[0,0]],
+        ["Dome","A round roof, like the inside of a bowl turned upside down",[0,0]],
+        ["The Colosseum","A huge arena that held about 50,000 people",[1,0]],
+        ["The Pantheon","A building with a giant concrete dome and a round opening on top",[2,0]]
+      ]},
+    {type:"mc", title:"Try it: look closely at the Colosseum", max:1,
+      intro:"Look at the photo of the Colosseum in the second card. Tap it to make it bigger.",
+      q:"Which Roman building idea do you see repeated all the way around the outside?",
+      o:["Rows of arches","Painted mosaics","One giant dome","Flat glass windows"], a:0, ref:[0,0],
+      after:"Arches carry the weight down to the ground, so the Romans could stack them in rows and build very tall walls."}
+  ],
+  bank:[
+    ["Which three things helped the Romans create huge buildings?","The arch, the dome, and concrete",["Steel, glass, and plastic","Paper, wood, and cloth","Bricks of ice and snow"],[0,0]],
+    ["What is an arch?","A curved structure that holds up weight over an opening",["A flat painting on a wall","A tiny piece of a mosaic","A painted statue"],[0,0]],
+    ["Concrete was…","a strong building material the Romans used for domes and walls",["a kind of paint for statues","a musical instrument","a type of mosaic tile"],[0,0]],
+    ["About how many people could the Colosseum hold?","About 50,000",["About 500","About 5,000","About 5 million"],[1,0]],
+    ["What is special about the Pantheon’s dome?","It is giant, made of concrete, with a round opening at the top",["It is made of solid gold","It is painted on wet plaster","It is shaped like a pyramid"],[2,0]],
+    ["About how long has the Pantheon been standing?","Almost 1,900 years",["About 100 years","About 500 years","About 5,000 years"],[2,0]]
+  ]
+},
+{
+  id:"mosaics", n:4, letter:"M", color:"#1F6E7A", dark:"#16525B",
+  title:"Mosaics and Frescoes",
+  desc:"Pictures made of tiny stones, painted walls, and the buried city of Pompeii.",
+  cards:[
+    {h:"Pictures made of stone", p:[
+      "Wealthy Romans decorated floors and walls with mosaics, pictures made from thousands of tiny colored stones or glass pieces called tesserae.",
+      "Mosaics showed hunting scenes, sea creatures, gods, everyday life, and even warning signs, like a guard dog at a front door."
+    ], imgs:[
+      {file:"Pompeii - Cave Canem (4786638740).jpg", alt:"Floor mosaic of a black guard dog on a chain, with the Latin words CAVE CANEM underneath", cap:"Visual art connection: “Cave canem” means “Beware of the dog!” This mosaic is at the entrance of the House of the Tragic Poet in Pompeii."},
+      {file:"Mosaic fishes MAN Napoli.jpg", alt:"Mosaic of many sea creatures, including fish, an octopus, and shellfish, on a dark background", cap:"Visual art connection: sea creatures mosaic from Pompeii (National Archaeological Museum, Naples). How many different creatures can you find?"}
+    ]},
+    {h:"Painted walls", p:[
+      "Romans also painted colorful frescoes on their walls. A fresco is painted on wet plaster, so the colors become part of the wall.",
+      "Many frescoes were preserved in Pompeii, a city buried by the eruption of Mount Vesuvius in 79 CE."
+    ], imgs:[
+      {file:"Villa of Livia - Garden fresco 001.jpg", alt:"Wall painting of a garden with trees, flowers, fruit, and birds under a blue sky", cap:"Visual art connection: garden fresco from the villa of Livia, wife of Emperor Augustus, about 30–20 BCE (Palazzo Massimo, Rome). The whole room was painted to look like a garden."}
+    ]}
+  ],
+  acts:[
+    {type:"match", title:"Try it: tiles, plaster, and a volcano", max:5,
+      intro:"Choose the best description for each word.",
+      options:["A picture made from many small pieces of colored stone or glass","The tiny pieces used to make a mosaic","A painting made on wet plaster","A Roman city buried by a volcano","The volcano that erupted in 79 CE"],
+      items:[
+        ["Mosaic","A picture made from many small pieces of colored stone or glass",[0,0]],
+        ["Tesserae","The tiny pieces used to make a mosaic",[0,0]],
+        ["Fresco","A painting made on wet plaster",[1,0]],
+        ["Pompeii","A Roman city buried by a volcano",[1,1]],
+        ["Mount Vesuvius","The volcano that erupted in 79 CE",[1,1]]
+      ]},
+    {type:"mc", title:"Try it: look closely at the dog mosaic", max:1,
+      intro:"Look at the “Cave canem” mosaic in the first card. Tap it to make it bigger.",
+      q:"This mosaic was at a front door. What job did it do?",
+      o:["It warned visitors about the guard dog","It showed a famous hunting scene","It was a map of Pompeii","It honored a Roman god"], a:0, ref:[0,1],
+      after:"Mosaics could be useful as well as beautiful. This one was a warning sign made of stone!"}
+  ],
+  optional:{title:"Watch: Art of Europe: Ancient Roman Mosaics", yt:"cpuqU45IAxk", note:"Optional. Watch it if you have time, here or at home. It does not count toward your lap."},
+  bank:[
+    ["What is a mosaic?","A picture made from many small pieces of colored stone or glass",["A statue painted in many colors","A curved structure over an opening","A painting on wet plaster"],[0,0]],
+    ["What are tesserae?","The tiny pieces used to make a mosaic",["Roman coins","Paint brushes","The arches of the Colosseum"],[0,0]],
+    ["Who decorated their floors and walls with mosaics?","Wealthy Romans",["Only soldiers","Renaissance artists","No one in Rome"],[0,0]],
+    ["Which of these could you find on a Roman mosaic at a front door?","A guard dog, as a warning sign",["A map of the subway","A portrait of a Renaissance painter","A painted statue"],[0,1]],
+    ["What is a fresco?","A painting made on wet plaster, so the colors become part of the wall",["A picture made of tiny tiles","A marble statue","A concrete dome"],[1,0]],
+    ["Why were so many Roman frescoes preserved in Pompeii?","The city was buried by the eruption of Mount Vesuvius in 79 CE",["They were kept in a museum since 79 CE","They were painted on canvas and rolled up","No one ever lived in Pompeii"],[1,1]]
+  ]
+},
+{
+  id:"color", n:5, letter:"A", color:"#6B3F8F", dark:"#4F2D6B",
+  title:"The Myth of White Statues",
+  desc:"Why we picture white marble, and what the statues really looked like.",
+  cards:[
+    {h:"Not white after all", p:[
+      "When we picture Roman statues, we usually imagine pure white marble. But many were originally painted in bright colors, with skin tones, colored clothing, and painted eyes. Using many colors to paint a statue or building is called polychromy."
+    ], imgs:[
+      {file:"Statue-Augustus.jpg", alt:"The Augustus of Prima Porta statue today, in white marble", cap:"The Augustus of Prima Porta as it looks today."},
+      {file:"Musei vaticani, ricostruzione policromata dell'augusto di prima porta.JPG", alt:"A painted copy of the Augustus of Prima Porta with a red cloak, colored armor, and painted skin and eyes", cap:"Visual art connection: a painted copy made by researchers, based on traces of color found on the statue (Vatican Museums)."}
+    ]},
+    {h:"How the myth began", p:[
+      "Over hundreds of years, most of the paint wore away. Later, Renaissance and 1700s artists admired the bare white marble and copied it, so people came to believe ancient statues were always meant to be white.",
+      "Today, scientists use ultraviolet light and other tools to find tiny traces of the original paint."
+    ]}
+  ],
+  acts:[
+    {type:"order", title:"Try it: how the myth of white statues began", max:5,
+      intro:"Use the arrows to put the story in order.",
+      items:["Romans paint their statues in bright colors","Over hundreds of years, most of the paint wears away","Renaissance and 1700s artists admire and copy the bare white marble","People come to believe ancient statues were always white","Scientists use ultraviolet light to find traces of the original paint"],
+      refs:[[0,0],[1,0],[1,0],[1,0],[1,1]]},
+    {type:"mc", title:"Try it: compare the two statues of Augustus", max:1,
+      intro:"Look at the two pictures in the first card. Tap them to make them bigger.",
+      q:"What does the painted copy help us see?",
+      o:["What the statue may have looked like when it was new","That Romans painted statues only in black and white","That the original statue was made of glass","That Augustus never had a statue"], a:0, ref:[0,0],
+      after:"That is polychromy: painting a statue in many colors."}
+  ],
+  optional:{title:"Watch: The white lie we’ve been told about Roman statues", yt:"4jmMWohs1XM", note:"Optional. Watch it if you have time, here or at home. It does not count toward your lap."},
+  bank:[
+    ["How were many Roman statues originally decorated?","Painted in bright colors",["Covered only in gold","Left as plain white marble","Covered in mosaic tiles"],[0,0]],
+    ["What is polychromy?","Using many colors to paint a statue or building",["Carving a statue from one block of marble","Building with concrete","Painting on wet plaster"],[0,0]],
+    ["Painted statues often had colored…","skin tones, clothing, and eyes",["glass windows","mosaic floors","concrete domes"],[0,0]],
+    ["Why do most ancient statues look white today?","Most of the paint wore away over hundreds of years",["Romans washed them white every year","Museums painted them white","White was the only color Romans had"],[1,0]],
+    ["Who admired the bare white marble and copied it?","Renaissance and 1700s artists",["Roman emperors","Ancient Greek sculptors","Modern scientists"],[1,0]],
+    ["What do scientists use to find traces of the original paint?","Ultraviolet light and other tools",["Toy magnifying glasses only","Paint thinner","Magnets"],[1,1]]
+  ]
+}
+];
+
+/* ================= HELPERS ================= */
+const KEY = "mca-ancient-rome-chariot-v1";
+const teacher = /[?&]teacher=1/.test(location.search);
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function shuffle(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fmt(s){ s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+function words(el){ return ((el.innerText || el.textContent || "").trim().split(/\s+/).length) || 1; }
+function visible(el){ if(!el || !document.body.contains(el)) return false; const r = el.getBoundingClientRect(); return r.bottom > 40 && r.top < window.innerHeight - 20 && r.height > 0; }
+function go(el){ if(el) el.scrollIntoView({behavior: RM ? "auto" : "smooth", block: "center"}); }
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 3400); }
+function imgSrc(im){ return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(im.file.replace(/ /g, "_")) + "?width=900"; }
+function figs(list){
+  if(!list || !list.length) return "";
+  return `<div class="figs">` + list.map(im => `<figure><button class="zoom" type="button" data-cap="${esc(im.cap)}" aria-label="Enlarge: ${esc(im.alt)}"><img src="${imgSrc(im)}" alt="${esc(im.alt)}" loading="lazy" onerror="this.closest('figure').hidden=true"></button><figcaption>${esc(im.cap)}</figcaption></figure>`).join("") + `</div>`;
+}
+function pid(lap, ref){ return `${lap.id}-${ref[0]}-${ref[1]}`; }
+function refsOf(lk){ return lk.refs || [lk.ref]; }
+function curLock(ls){ const a = ls.alock; if(a && a.seen < a.need) return a; const r = ls.race.lock; if(r && r.seen < r.need) return r; return null; }
+const LOCKMSG = "Not quite. Reread the highlighted part of the notes; you can try again when the timer finishes.";
+function team(id){ return TEAMS.find(t => t.id === id) || TEAMS[0]; }
+function ord(n){ return n + (["th","st","nd","rd"][n] || "th"); }
+
+let _cid = 0;
+function chariotSVG(color){
+  const c = color || (st && st.team ? team(st.team).color : "#A3412D");
+  _cid++;
+  return `<svg class="ch" viewBox="0 0 140 60" style="--tc:${c}" aria-hidden="true" focusable="false">
+    <g class="dust"><circle cx="8" cy="50" r="4"/><circle cx="4" cy="44" r="3"/><circle cx="14" cy="53" r="3"/></g>
+    <g class="bodyg">
+      <path class="rein" d="M40 24 Q70 18 104 20"/>
+      <g class="horsegrp far">
+        <rect class="leg a horse far" x="80" y="31" width="4" height="17" rx="2"/>
+        <rect class="leg b horse far" x="104" y="31" width="4" height="17" rx="2"/>
+        <ellipse class="horse far" cx="94" cy="28" rx="16" ry="7.5"/>
+        <path class="horse far" d="M104 24 L114 9 L121 11 L113 28 Z"/>
+        <ellipse class="horse far" cx="121" cy="12" rx="7" ry="4" transform="rotate(28 121 12)"/>
+      </g>
+      <g class="horsegrp">
+        <rect class="leg b horse" x="76" y="34" width="4.4" height="18" rx="2.2"/>
+        <rect class="leg a horse" x="99" y="34" width="4.4" height="18" rx="2.2"/>
+        <path class="mane" d="M74 28 q-8 2 -10 10 q6 -3 10 -6 Z"/>
+        <ellipse class="horse" cx="89" cy="31" rx="16.5" ry="8"/>
+        <path class="horse" d="M99 27 L109 12 L116 14 L108 31 Z"/>
+        <path class="mane" d="M108 12 L101 25 L104 26 L110 14 Z"/>
+        <ellipse class="horse" cx="116" cy="15" rx="7.5" ry="4.2" transform="rotate(28 116 15)"/>
+        <circle cx="117" cy="13.5" r="1" fill="#1a110c"/>
+      </g>
+      <circle class="skin" cx="32" cy="9" r="5"/>
+      <rect class="tunic" x="27" y="13" width="10" height="16" rx="3"/>
+      <path class="skin" d="M35 17 L44 22 L43 24 L34 20 Z"/>
+      <path class="car" d="M18 22 L46 22 Q48 34 40 40 L22 40 Q18 32 18 22 Z"/>
+      <line x1="44" y1="36" x2="72" y2="33" stroke="#5a3a1c" stroke-width="2.4"/>
+    </g>
+    <circle class="rim" cx="30" cy="44" r="12"/>
+    <g class="spokes"><line x1="18" y1="44" x2="42" y2="44"/><line x1="30" y1="32" x2="30" y2="56"/><line x1="21.5" y1="35.5" x2="38.5" y2="52.5"/><line x1="38.5" y1="35.5" x2="21.5" y2="52.5"/><circle cx="30" cy="44" r="12" fill="none" stroke="none"/></g>
+    <circle class="hub" cx="30" cy="44" r="3"/>
+  </svg>`;
+}
+
+/* ================= STATE ================= */
+let st = load() || fresh();
+function fresh(){ return {name:"", team:"", started:null, active:0, crossed:null, finished:null, autoDl:false, laps:{}, rivals:null}; }
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function save(){ if(teacher) return; try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+function L(id){
+  if(!st.laps[id]) st.laps[id] = {read:0, need:null, end:false, readDone:false, acts:{}, race:{misses:0, seen:{}, log:[], lock:null, done:false}};
+  return st.laps[id];
+}
+function actsDone(lap){ const ls = L(lap.id); return lap.acts.every((a, i) => ls.acts[i] && ls.acts[i].done); }
+function lapComplete(lap){ return L(lap.id).race.done; }
+function lapOpen(lap){ return teacher || lap.n === 1 || lapComplete(LAPS[lap.n - 2]); }
+function actMissed(lap){ const ls = L(lap.id); return lap.acts.reduce((s, a, i) => s + (a.max - ((ls.acts[i] && ls.acts[i].first) || 0)), 0); }
+function lapGrade(lap){ return Math.max(50, 100 - 10 * L(lap.id).race.misses - 2 * actMissed(lap)); }
+function overall(){ return Math.round(LAPS.reduce((s, l) => s + lapGrade(l), 0) / LAPS.length); }
+function stepsDone(lap){
+  const ls = L(lap.id);
+  return (ls.readDone ? 1 : 0) + lap.acts.filter((a, i) => ls.acts[i] && ls.acts[i].done).length + (ls.race.done ? 1 : 0);
+}
+function lapFrac(lap){ return lapComplete(lap) ? 1 : stepsDone(lap) / (lap.acts.length + 2); }
+function myProgress(){ return LAPS.reduce((s, l) => s + lapFrac(l), 0); } /* 0..5 laps */
+function setupRivals(){
+  if(st.rivals || !st.team) return;
+  const others = TEAMS.filter(t => t.id !== st.team), mins = shuffle(RIVAL_MINUTES);
+  st.rivals = others.map((t, k) => ({team: t.id, secs: mins[k] * 60}));
+  save();
+}
+function rivalProgress(r){ const t = st.crossed !== null && st.crossed !== undefined ? st.crossed : st.active; return Math.min(5, 5 * t / r.secs); }
+function myPlace(){
+  if(!st.rivals) return 1;
+  const t = st.crossed !== null && st.crossed !== undefined ? st.crossed : st.active;
+  return 1 + st.rivals.filter(r => r.secs < t).length;
+}
+
+/* ================= CIRCUS MAXIMUS MAP ================= */
+const TRACK_D = "M500 254 H800 A96 96 0 0 0 800 62 H200 A96 96 0 0 0 200 254 H500 Z";
+let trackPath = null, trackLen = 0;
+function buildCircus(){
+  const eggs = LAPS.map((l, k) => `<ellipse class="egg" id="egg${k}" cx="${384 + k * 58}" cy="158" rx="13" ry="17"/>`).join("");
+  $("#circusMap").innerHTML = `<svg viewBox="0 0 1000 316" role="img" aria-label="Map of the race track with the chariots">
+    <rect x="5" y="5" width="990" height="306" rx="153" fill="#c9a96a" stroke="#A3412D" stroke-width="10"/>
+    <path d="${TRACK_D}" fill="none" stroke="#EAD9B0" stroke-width="104" stroke-linejoin="round"/>
+    <path id="trackPath" d="${TRACK_D}" fill="none" stroke="#d8c294" stroke-width="2" stroke-dasharray="10 12"/>
+    <rect x="250" y="134" width="500" height="48" rx="24" fill="#FBF8F1" stroke="#9c8661" stroke-width="3"/>
+    <circle cx="263" cy="158" r="15" fill="#A3412D"/><circle cx="737" cy="158" r="15" fill="#A3412D"/>
+    <polygon points="314,176 323,110 332,176" fill="#c9b99a" stroke="#9c8661" stroke-width="2"/>
+    ${eggs}
+    <line x1="500" y1="202" x2="500" y2="306" stroke="#fff" stroke-width="6"/>
+    <line x1="500" y1="202" x2="500" y2="306" stroke="#2E1F17" stroke-width="6" stroke-dasharray="7 7"/>
+    <g id="tokens"></g>
+  </svg>`;
+  trackPath = $("#trackPath"); trackLen = trackPath.getTotalLength();
+}
+function pointAt(progress, laneOff){
+  const f = progress >= 5 ? 0 : progress - Math.floor(progress);
+  const p = trackPath.getPointAtLength(f * trackLen);
+  const p2 = trackPath.getPointAtLength((f * trackLen + 2) % trackLen);
+  const dx = p2.x - p.x, dy = p2.y - p.y, m = Math.hypot(dx, dy) || 1;
+  /* push the token sideways (toward the outside) so chariots don't sit on top of each other */
+  return {x: p.x + (dy / m) * laneOff, y: p.y - (dx / m) * laneOff};
+}
+function renderCircus(){
+  if(!trackPath) return;
+  const list = [];
+  if(st.rivals) st.rivals.forEach((r, k) => list.push({t: team(r.team), prog: rivalProgress(r), you: false, off: [-8, 12, 32][k]}));
+  const me = {t: team(st.team || "red"), prog: myProgress(), you: true, off: 0};
+  const toks = list.map(o => {
+    const p = pointAt(o.prog, o.off);
+    return `<g class="tok"><circle cx="${p.x}" cy="${p.y}" r="11" fill="${o.t.color}" stroke="#2E1F17" stroke-width="2.5"/><text x="${p.x}" y="${p.y}" fill="${o.t.text}" font-size="12">${o.t.name[0]}</text></g>`;
+  }).join("");
+  const mp = pointAt(me.prog, -28);
+  const youTok = `<g class="tok tok-you"><circle class="ring" cx="${mp.x}" cy="${mp.y}" r="16"/><circle cx="${mp.x}" cy="${mp.y}" r="13" fill="${me.t.color}" stroke="#2E1F17" stroke-width="2.5"/><text x="${mp.x}" y="${mp.y}" fill="${me.t.text}" font-size="13">${me.t.name[0]}</text></g>`;
+  $("#tokens").innerHTML = toks + youTok;
+  LAPS.forEach((l, k) => $("#egg" + k).classList.toggle("on", lapComplete(l)));
+  /* standings */
+  const rows = list.map(o => ({name: o.t.name, color: o.t.color, prog: o.prog, you: false}));
+  rows.push({name: (me.t.name) + " (you)", color: me.t.color, prog: me.prog, you: true});
+  rows.sort((a, b) => b.prog - a.prog || (a.you ? -1 : 1));
+  $("#standings").innerHTML = rows.map(r => `<li class="${r.you ? "you" : ""}"><span class="dot" style="background:${r.color}"></span>${esc(r.name)}<span class="lapn">${r.prog >= 5 ? "Finished" : "Lap " + Math.min(5, Math.floor(r.prog) + 1) + " of 5"}</span></li>`).join("");
+}
+
+/* ================= LAP ROWS ================= */
+function buildLaps(){
+  const box = $("#laps"); box.innerHTML = '<div class="divider"></div>';
+  LAPS.forEach(lap => {
+    const b = document.createElement("button");
+    b.className = "lap"; b.id = "lap-" + lap.id;
+    b.style.setProperty("--lc", lap.color);
+    b.innerHTML = `<span class="gate"><span><small>LAP</small>${lap.n}</span></span>
+      <span class="lap-body">
+        <span class="lap-title">${esc(lap.title)}</span>
+        <span class="lap-desc">${esc(lap.desc)}</span>
+        <span class="status"></span>
+        <span class="track"><span class="ch-wrap idle" style="left:5%">${chariotSVG()}</span></span>
+      </span>
+      <span class="post"></span>`;
+    b.addEventListener("click", () => {
+      if(!lapOpen(lap)){ toast(`Finish Lap ${lap.n - 1} first. The laps go in order.`); return; }
+      openLap(lap);
+    });
+    box.appendChild(b);
+    box.insertAdjacentHTML("beforeend", '<div class="divider"></div>');
+  });
+}
+function recolorChariots(){ const c = team(st.team || "red").color; $$(".ch").forEach(s => { if(!s.dataset.fixed) s.style.setProperty("--tc", c); }); }
+function renderLaps(){
+  LAPS.forEach((lap, k) => {
+    const b = $("#lap-" + lap.id), ls = L(lap.id);
+    const total = lap.acts.length + 2, done = stepsDone(lap), complete = lapComplete(lap), open = lapOpen(lap);
+    b.classList.toggle("complete", complete);
+    b.classList.toggle("locked", !open);
+    let status = "Not started";
+    if(complete) status = "Finished ✓";
+    else if(!open) status = "🔒 Locked";
+    else if(!ls.readDone) status = ls.read > 0 ? "Reading" : "Ready to start";
+    else if(ls.alock) status = "Rereading the notes";
+    else if(!actsDone(lap)) status = `Activities: ${lap.acts.filter((a, i) => ls.acts[i] && ls.acts[i].done).length} of ${lap.acts.length}`;
+    else status = ls.race.lock ? "Rereading before the sprint" : "Ready to sprint";
+    $(".status", b).textContent = status;
+    $(".post", b).textContent = complete ? lap.letter : "";
+    const ch = $(".ch-wrap", b);
+    ch.style.left = (complete ? 88 : 5 + done / total * 80) + "%";
+    const moving = !complete && open && (ls.read > 0 || done > 0);
+    ch.classList.toggle("go", moving); ch.classList.toggle("idle", !moving);
+    b.setAttribute("aria-label", `Lap ${lap.n}: ${lap.title}. ${status}.`);
+    const slot = $(`.code i[data-slot="${k}"]`);
+    slot.textContent = complete ? lap.letter : "?"; slot.classList.toggle("on", complete);
+  });
+  const n = LAPS.filter(lapComplete).length;
+  $("#lapsDone").textContent = `${n}/5`;
+  $("#resultsBtn").hidden = !st.finished;
+  $("#saBtn").hidden = !(LAPS.every(lapComplete) && !st.finished);
+  $("#driverLine").textContent = st.name ? `Charioteer: ${st.name}${st.team ? ", team " + team(st.team).name : ""}${teacher ? " (teacher preview: timers off, laps unlocked, nothing is saved)" : ""}` : "";
+  recolorChariots();
+  renderCircus();
+}
+function renderWords(){ $("#words").innerHTML = WORDS.map(([w, d]) => `<dt>${esc(w)}</dt><dd>${esc(d)}</dd>`).join(""); }
+
+/* ================= LAP DIALOG ================= */
+let cur = null, R = null, raceTimer = null;
+function openLap(lap){
+  cur = lap; R = null;
+  const dlg = $("#lapDlg");
+  dlg.style.setProperty("--lc", lap.dark);
+  $("#lapTitle").textContent = `Lap ${lap.n}: ${lap.title}`;
+  $("#lapBody").innerHTML = `<section id="readSec"></section><section id="actSec"></section><section id="raceSec"></section>`;
+  renderRead(); renderActs(); renderRace(); updatePill();
+  if(!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  const lk = curLock(L(lap.id));
+  if(lk) setTimeout(() => go(document.getElementById(refsOf(lk)[0])), 250);
+}
+function closeLap(){ clearInterval(raceTimer); R = null; const d = $("#lapDlg"); if(d.open) d.close(); }
+
+function renderRead(){
+  const lap = cur, ls = L(lap.id), sec = $("#readSec");
+  sec.innerHTML = `<h3>Read</h3>` + lap.cards.map((c, ci) => `<div class="card"><h4>${esc(c.h)}</h4>` +
+      c.p.map((x, pi) => `<p id="${lap.id}-${ci}-${pi}">${x}</p>`).join("") +
+      figs(c.imgs) + `</div>`).join("") + `<div class="endmark" id="endmark" aria-hidden="true" style="height:2px"></div><div class="readbar" id="readbar"></div>`;
+  if(ls.need === null){
+    /* half of normal reading time for the text, plus a little time to look at each picture */
+    const txt = lap.cards.reduce((s, c) => s + c.p.join(" ").split(/\s+/).length, 0);
+    const pics = lap.cards.reduce((s, c) => s + (c.imgs ? c.imgs.length : 0), 0);
+    ls.need = Math.min(120, Math.max(30, Math.round(txt / 200 * 60 * 0.5 + pics * 8)));
+  }
+  if(teacher){ ls.need = 0; ls.end = true; }
+  [ls.race.lock, ls.alock].forEach(lk => { if(lk) refsOf(lk).forEach(id => { const el = document.getElementById(id); if(el) el.classList.add("missed"); }); });
+  renderReadbar();
+}
+function renderReadbar(){
+  const ls = L(cur.id), bar = $("#readbar"); if(!bar) return;
+  if(ls.readDone){ bar.innerHTML = `<p>✓ Reading done. The activities are open below, and you can come back to these notes any time.</p>`; return; }
+  bar.innerHTML = `<div><p><strong>Read every card and look at every picture before the activities.</strong></p>
+      <p class="small" style="color:#eadcc8" id="readInfo"></p>
+      <div class="meter"><span id="readMeter"></span></div></div>
+    <button class="btn" id="readDoneBtn" disabled>I’m done reading</button>`;
+  $("#readDoneBtn").onclick = () => {
+    if(!(ls.read >= ls.need && ls.end)) return;
+    ls.readDone = true; save(); renderReadbar(); renderActs(); renderRace(); renderLaps();
+    setTimeout(() => $("#actSec h3").scrollIntoView({behavior: RM ? "auto" : "smooth", block: "start"}), 60);
+  };
+  updateReadbar();
+}
+function updateReadbar(){
+  if(!cur) return; const ls = L(cur.id), info = $("#readInfo"); if(!info || ls.readDone) return;
+  info.textContent = `${ls.read >= ls.need ? "✓ Reading time done" : `Reading time: ${fmt(ls.read)} of ${fmt(ls.need)}`} · ${ls.end ? "✓ Reached the end of the notes" : "Scroll to the end of the notes"}`;
+  $("#readMeter").style.width = Math.min(100, ls.need ? ls.read / ls.need * 100 : 100) + "%";
+  $("#readDoneBtn").disabled = !(ls.read >= ls.need && ls.end);
+}
+
+/* ================= ACTIVITIES ================= */
+function renderActs(){
+  const lap = cur, ls = L(lap.id), sec = $("#actSec");
+  sec.innerHTML = `<h3>Activities (finish all of them)</h3>`;
+  if(!ls.readDone){ sec.insertAdjacentHTML("beforeend", `<div class="locked-box">🔒 Finish reading the cards above to open the activities.</div>`); return; }
+  lap.acts.forEach((a, i) => sec.appendChild(renderActivity(lap, a, i)));
+  applyLock();
+}
+function startActLock(lap, i, refs, label){
+  const ls = L(lap.id), ids = [...new Set(refs.map(r => pid(lap, r)))];
+  const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+  const need = teacher ? 0 : Math.min(40, Math.max(10, els.reduce((t, el) => t + rereadNeed(el), 0)));
+  ls.alock = {refs: ids, need, seen: 0, act: i};
+  (ls.alog || (ls.alog = [])).push({act: lap.acts[i].title, item: label});
+  save(); renderLaps();
+  els.forEach(el => el.classList.add("missed"));
+  applyLock(); updatePill();
+  setTimeout(() => { if(els[0]) go(els[0]); }, 1400);
+}
+function applyLock(){
+  if(!cur) return; const ls = L(cur.id), lk = ls.alock;
+  $$("#actSec .locknote").forEach(n => n.remove());
+  if(!lk) return;
+  $$("#actSec .chk").forEach(b => b.disabled = true);
+  const box = document.getElementById(`act-${cur.id}-${lk.act}`);
+  if(box){
+    const note = document.createElement("div"); note.className = "locknote";
+    note.innerHTML = `<span></span> <button class="btn alt">Show me the highlighted part</button>`;
+    $("button", note).onclick = () => go(document.getElementById(lk.refs[0]));
+    box.appendChild(note); updateLockNote();
+  }
+}
+function updateLockNote(){
+  if(!cur) return; const lk = L(cur.id).alock, n = $("#actSec .locknote span"); if(!lk || !n) return;
+  n.textContent = `📖 Reread the highlighted part of the notes. You can try again in ${fmt(lk.need - lk.seen)}.`;
+}
+function unlockAct(){
+  const ls = L(cur.id), lk = ls.alock; if(!lk) return;
+  const keep = ls.race.lock ? refsOf(ls.race.lock) : [];
+  lk.refs.forEach(id => { if(!keep.includes(id)){ const el = document.getElementById(id); if(el) el.classList.remove("missed"); } });
+  ls.alock = null; save(); renderLaps(); updatePill(); refreshActs();
+  const box = document.getElementById(`act-${cur.id}-${lk.act}`);
+  if(box) setTimeout(() => box.scrollIntoView({behavior: RM ? "auto" : "smooth", block: "start"}), 80);
+  toast("Timer done. Try the activity again!");
+}
+function refreshActs(){ const d = $("#lapDlg"), y = d.scrollTop; renderActs(); renderRace(); d.scrollTop = y; }
+function shell(lap, a, i){
+  const s = L(lap.id).acts[i], done = s && s.done;
+  const box = document.createElement("section"); box.className = "act" + (done ? " done" : ""); box.id = `act-${lap.id}-${i}`;
+  box.innerHTML = `<div class="act-head"><h4>${esc(a.title)}</h4><span class="badge">${done ? "Done" : "To do"}</span></div>${a.intro ? `<p>${esc(a.intro)}</p>` : ""}`;
+  return box;
+}
+function aState(lap, i){ const ls = L(lap.id); return ls.acts[i] || (ls.acts[i] = {}); }
+function finishAct(lap, i){ aState(lap, i).done = true; save(); renderLaps(); setTimeout(refreshActs, 1300); }
+function renderActivity(lap, a, i){
+  const box = shell(lap, a, i), done = !!aState(lap, i).done;
+  ({match: buildMatch, order: buildOrder, mc: buildMC})[a.type](box, lap, a, i, done);
+  return box;
+}
+function renderOptional(o){
+  const box = document.createElement("section"); box.className = "act optional";
+  box.innerHTML = `<div class="act-head"><h4>${esc(o.title)}</h4><span class="badge">Optional</span></div><p>${esc(o.note)}</p>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${o.yt}?rel=0" title="${esc(o.title)}" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+    <p class="small">Video not loading? <a href="https://www.youtube.com/watch?v=${o.yt}" target="_blank" rel="noopener">Open it on YouTube</a>.</p>`;
+  return box;
+}
+
+/* --- matching --- */
+function buildMatch(box, lap, a, i, done){
+  const order = done ? a.items : (a._order || (a._order = shuffle(a.items)));
+  const opts = a._opts || (a._opts = shuffle(a.options.map((t, n) => ({t, n}))));
+  a._sel = a._sel || {}; a._mk = a._mk || {};
+  const wrap = document.createElement("div");
+  order.forEach((it, k) => {
+    const ans = a.options.indexOf(it[1]), mk = a._mk[it[0]];
+    const r = document.createElement("div"); r.className = "row" + (done || mk === true ? " ok" : mk === false ? " bad" : ""); r.dataset.ans = ans; r.dataset.k = a.items.indexOf(it);
+    const id = `m-${lap.id}-${i}-${k}`, sel = done ? String(ans) : (a._sel[it[0]] || "");
+    r.innerHTML = `<label for="${id}">${esc(it[0])}</label><select class="chk" id="${id}" ${done ? "disabled" : ""}><option value="">Choose…</option>${opts.map(o => `<option value="${o.n}" ${sel === String(o.n) ? "selected" : ""}>${esc(o.t)}</option>`).join("")}</select>`;
+    $("select", r).onchange = e => { a._sel[it[0]] = e.target.value; delete a._mk[it[0]]; r.className = "row"; };
+    wrap.appendChild(r);
+  });
+  box.appendChild(wrap);
+  if(done){ box.insertAdjacentHTML("beforeend", `<div class="feedback good">All matched!</div>`); return; }
+  const btn = Object.assign(document.createElement("button"), {className: "btn chk", textContent: "Check answers"});
+  const fb = Object.assign(document.createElement("div"), {className: "feedback"});
+  btn.onclick = () => {
+    const rows = $$(".row", wrap);
+    if(rows.some(r => $("select", r).value === "")){ fb.className = "feedback bad"; fb.textContent = "Choose an answer for every row first."; return; }
+    const wrong = [];
+    rows.forEach(r => { const it = a.items[+r.dataset.k], ok = $("select", r).value === r.dataset.ans; a._mk[it[0]] = ok; r.className = "row " + (ok ? "ok" : "bad"); if(!ok) wrong.push(it); });
+    const right = rows.length - wrong.length;
+    const s = aState(lap, i); if(s.first === undefined){ s.first = right; save(); }
+    if(!wrong.length){ fb.className = "feedback good"; fb.textContent = "All correct!"; btn.disabled = true; rows.forEach(r => $("select", r).disabled = true); finishAct(lap, i); }
+    else { fb.className = "feedback bad"; fb.textContent = `${right} of ${rows.length} correct. ${LOCKMSG}`; startActLock(lap, i, wrong.map(it => it[2]), wrong.map(it => it[0]).join("; ")); }
+  };
+  box.append(btn, fb);
+}
+
+/* --- ordering --- */
+function buildOrder(box, lap, a, i, done){
+  if(!a._cur) a._cur = (function(){ let s; do { s = shuffle(a.items); } while(s.join() === a.items.join()); return s; })();
+  const list = done ? a.items : a._cur;
+  const ol = document.createElement("ol"); ol.className = "order-list";
+  const draw = (marks) => {
+    a._om = marks || null;
+    ol.innerHTML = "";
+    list.forEach((t, k) => {
+      const li = document.createElement("li");
+      if(done) li.className = "ok"; else if(marks) li.className = marks[k] ? "ok" : "bad";
+      li.innerHTML = `<span>${k + 1}. ${esc(t)}</span>`;
+      if(!done){
+        const up = Object.assign(document.createElement("button"), {className: "mv chk", textContent: "↑", disabled: k === 0});
+        const dn = Object.assign(document.createElement("button"), {className: "mv chk", textContent: "↓", disabled: k === list.length - 1});
+        up.setAttribute("aria-label", `Move ${t} up`); dn.setAttribute("aria-label", `Move ${t} down`);
+        up.onclick = () => { [list[k - 1], list[k]] = [list[k], list[k - 1]]; draw(); ol.children[k - 1].querySelector(".mv").focus(); };
+        dn.onclick = () => { [list[k + 1], list[k]] = [list[k], list[k + 1]]; draw(); const b = ol.children[k + 1].querySelectorAll(".mv"); b[b.length - 1].focus(); };
+        li.append(up, dn);
+      }
+      ol.appendChild(li);
+    });
+  };
+  draw(done ? null : a._om); box.appendChild(ol);
+  if(done){ box.insertAdjacentHTML("beforeend", `<div class="feedback good">In order!</div>`); return; }
+  const btn = Object.assign(document.createElement("button"), {className: "btn chk", textContent: "Check the order"});
+  const fb = Object.assign(document.createElement("div"), {className: "feedback"});
+  btn.onclick = () => {
+    const marks = list.map((t, k) => t === a.items[k]); const right = marks.filter(Boolean).length;
+    const s = aState(lap, i); if(s.first === undefined){ s.first = right; save(); }
+    draw(marks);
+    if(right === list.length){ fb.className = "feedback good"; fb.textContent = "Perfect order!"; btn.disabled = true; $$(".mv", ol).forEach(b => b.disabled = true); finishAct(lap, i); }
+    else {
+      const wrong = list.filter((t, k) => !marks[k]);
+      fb.className = "feedback bad"; fb.textContent = `${right} of ${list.length} in the right place. ${LOCKMSG}`;
+      startActLock(lap, i, wrong.map(t => a.refs[a.items.indexOf(t)]), wrong.join("; "));
+    }
+  };
+  box.append(btn, fb);
+}
+
+/* --- multiple choice --- */
+function buildMC(box, lap, a, i, done){
+  box.insertAdjacentHTML("beforeend", `<p><strong>${esc(a.q)}</strong></p>`);
+  const opts = document.createElement("div"); opts.className = "opts";
+  const fb = Object.assign(document.createElement("div"), {className: "feedback"});
+  const order = a._o || (a._o = shuffle(a.o.map((t, k) => ({t, k}))));
+  a._bad = a._bad || [];
+  order.forEach(({t, k}) => {
+    const b = Object.assign(document.createElement("button"), {className: "opt chk", textContent: t});
+    if(done){ b.disabled = true; if(k === a.a) b.classList.add("ok"); }
+    else if(a._bad.includes(k)){ b.classList.add("bad"); b.classList.remove("chk"); b.disabled = true; }
+    b.onclick = () => {
+      const s = aState(lap, i); if(s.first === undefined){ s.first = k === a.a ? 1 : 0; save(); }
+      if(k === a.a){ b.classList.add("ok"); $$(".opt", opts).forEach(x => x.disabled = true); fb.className = "feedback good"; fb.textContent = "Yes! " + (a.after || ""); finishAct(lap, i); }
+      else { a._bad.push(k); b.classList.add("bad"); b.classList.remove("chk"); b.disabled = true; fb.className = "feedback bad"; fb.textContent = LOCKMSG; startActLock(lap, i, [a.ref], a.q + " (chose: " + t + ")"); }
+    };
+    opts.appendChild(b);
+  });
+  box.append(opts, fb);
+  if(done){ fb.className = "feedback good"; fb.textContent = a.after || "Done!"; }
+}
+
+/* ================= SPRINT ================= */
+function strip(pos, cls){ return `<div class="strip"><span class="meta-post start"></span><span class="meta-post finish"></span><span class="ch-wrap ${cls}" id="raceCh" style="left:${pos}%">${chariotSVG()}</span></div>`; }
+function renderRace(){
+  const lap = cur, ls = L(lap.id), sec = $("#raceSec"); if(!sec) return;
+  const opt = lap.optional && ls.readDone ? renderOptional(lap.optional) : null;
+  const after = () => { if(opt) sec.appendChild(opt); };
+  if(!ls.readDone || !actsDone(lap)){
+    sec.innerHTML = `<div class="race"><p><strong>🏁 The sprint</strong></p><p>Finish the reading and every activity in this lap to unlock the sprint: ${RACE_LEN} questions in a row, ${RACE_SECONDS} seconds each.</p></div>`;
+    after(); return;
+  }
+  if(ls.race.done){
+    const last = lap.n === 5;
+    sec.innerHTML = `<div class="race">${strip(88, "idle")}
+      <p><strong>Lap finished!</strong> Letter <strong>${lap.letter}</strong> is lit on the scoreboard, and a golden egg is lit on the spina.</p><button class="btn" id="backTrack">${last ? "On to the victory ceremony" : "Back to the track"}</button></div>`;
+    $("#backTrack").onclick = () => { if(last && !st.finished) openCeremony(); else closeLap(); };
+    after(); return;
+  }
+  const lk = ls.race.lock;
+  if(lk){
+    const left = lk.need - lk.seen, ready = left <= 0;
+    sec.innerHTML = `<div class="race">${strip(6, "back idle")}
+      <p><strong>Back to the starting gate!</strong> You missed: “${esc(lk.q)}”</p>
+      <p>The answer is in the <mark>highlighted</mark> part of the notes. Reread it ${ready ? "" : `(the timer runs while it is on your screen: ${fmt(left)} left)`} and then sprint again with new questions.</p>
+      <div class="btnrow"><button class="btn alt" id="showHl">Show me the highlighted part</button><button class="btn" id="again" ${ready ? "" : "disabled"}>Sprint again</button></div></div>`;
+    $("#showHl").onclick = () => go(document.getElementById(lk.ref));
+    $("#again").onclick = () => { const el = document.getElementById(lk.ref); if(el) el.classList.remove("missed"); ls.race.lock = null; save(); updatePill(); renderLaps(); startRace(); };
+    after(); return;
+  }
+  if(R){ drawQ(); return; }
+  sec.innerHTML = `<div class="race">${strip(6, "idle")}
+    <p><strong>🏁 Ready to sprint?</strong> Answer ${RACE_LEN} questions in a row to reach the finish post. You have ${RACE_SECONDS} seconds for each one. A wrong answer sends you back to the starting gate to reread.</p>
+    <button class="btn" id="startRace">Start the sprint</button></div>`;
+  $("#startRace").onclick = startRace;
+  after();
+}
+function pickQuestions(lap){
+  const seen = L(lap.id).race.seen;
+  return lap.bank.map((q, n) => n).map(n => ({n, s: seen[n] || 0, r: Math.random()})).sort((x, y) => x.s - y.s || x.r - y.r).slice(0, RACE_LEN).map(x => x.n);
+}
+function startRace(){
+  R = {qs: pickQuestions(cur), idx: 0, busy: false};
+  renderRace();
+  $("#raceSec").scrollIntoView({behavior: RM ? "auto" : "smooth", block: "start"});
+}
+function drawQ(){
+  const lap = cur, ls = L(lap.id), n = R.qs[R.idx], q = lap.bank[n];
+  ls.race.seen[n] = (ls.race.seen[n] || 0) + 1; save();
+  const opts = shuffle([q[1]].concat(q[2]));
+  const pos = 6 + R.idx / RACE_LEN * 80;
+  $("#raceSec").innerHTML = `<div class="race">
+    <div class="race-meta"><span>Question ${R.idx + 1} of ${RACE_LEN}</span><span id="secs">${RACE_SECONDS}s</span></div>
+    ${strip(pos, "go")}
+    <div class="timer" id="timer"><div></div></div>
+    <div class="race-card" style="margin-top:12px"><p class="race-q">${esc(q[0])}</p><div class="opts" id="raceOpts"></div><div class="feedback" id="raceFb" aria-live="polite"></div></div></div>`;
+  const box = $("#raceOpts");
+  opts.forEach(t => { const b = Object.assign(document.createElement("button"), {className: "opt", textContent: t}); b.onclick = () => answer(t, b); box.appendChild(b); });
+  box.firstChild.focus({preventScroll: true});
+  const start = performance.now(), bar = $("#timer > div");
+  clearInterval(raceTimer);
+  raceTimer = setInterval(() => {
+    if(document.hidden) return;
+    const left = Math.max(0, RACE_SECONDS - (performance.now() - start) / 1000);
+    bar.style.width = (left / RACE_SECONDS * 100) + "%";
+    $("#timer").classList.toggle("low", left < 6);
+    $("#secs").textContent = Math.ceil(left) + "s";
+    if(left <= 0) answer(null, null);
+  }, 100);
+}
+function answer(t, btn){
+  if(!R || R.busy) return; R.busy = true; clearInterval(raceTimer);
+  const lap = cur, ls = L(lap.id), n = R.qs[R.idx], q = lap.bank[n], ok = t === q[1];
+  const btns = $$("#raceOpts .opt"); btns.forEach(b => { b.disabled = true; if(b.textContent === q[1] && ok) b.classList.add("ok"); });
+  const fb = $("#raceFb"), ch = $("#raceCh");
+  if(ok){
+    btn.classList.add("ok"); fb.className = "feedback good"; fb.textContent = ["Great turn!", "Full speed!", "The crowd cheers!"][R.idx % 3];
+    ch.style.left = (6 + (R.idx + 1) / RACE_LEN * 80) + "%";
+    setTimeout(() => { R.idx++; R.busy = false; if(R.idx < RACE_LEN) drawQ(); else finishRace(); }, 1500);
+  } else {
+    if(btn) btn.classList.add("bad");
+    fb.className = "feedback bad"; fb.textContent = (t === null ? "Time’s up!" : "Not quite!") + " Back to the starting gate.";
+    ls.race.misses++;
+    const ref = pid(lap, q[3]);
+    ls.race.log.push({q: q[0], timeout: t === null});
+    ls.race.lock = {ref, q: q[0], need: teacher ? 0 : rereadNeed(document.getElementById(ref)), seen: 0};
+    save(); renderLaps();
+    ch.classList.add("back"); ch.style.left = "6%";
+    setTimeout(() => {
+      R = null; renderRace();
+      const el = document.getElementById(ref); if(el){ el.classList.add("missed"); go(el); }
+      updatePill();
+    }, 1700);
+  }
+}
+function rereadNeed(el){ return el ? Math.min(30, Math.max(10, Math.round(words(el) / 200 * 60))) : 10; }
+function finishRace(){
+  const lap = cur, ls = L(lap.id);
+  ls.race.done = true; R = null;
+  if(LAPS.every(lapComplete) && (st.crossed === null || st.crossed === undefined)) st.crossed = st.active;
+  save(); renderLaps(); renderRace(); updatePill();
+  if(lap.n < 5) toast(`Lap ${lap.n} finished! Letter ${lap.letter} is lit. Lap ${lap.n + 1} is open.`);
+  else { toast(`You crossed the finish line in ${ord(myPlace())} place!`); setTimeout(openCeremony, 2400); }
+}
+
+/* ================= TICKER (reading, rereading, rivals) ================= */
+function updatePill(){
+  const pill = $("#pill"); if(!cur){ pill.hidden = true; return; }
+  const lk = curLock(L(cur.id));
+  if(!lk){ pill.hidden = true; return; }
+  const vis = refsOf(lk).some(id => visible(document.getElementById(id)));
+  pill.hidden = false;
+  pill.textContent = vis ? `📖 Reread the highlighted part: ${fmt(lk.need - lk.seen)} left` : `⏸ Reread timer paused (${fmt(lk.need - lk.seen)} left). Tap here to go to the highlighted part.`;
+}
+$("#pill").onclick = () => { const lk = cur && curLock(L(cur.id)); if(lk) go(document.getElementById(refsOf(lk)[0])); };
+function checkEnd(){
+  if(!cur || !$("#lapDlg").open) return;
+  const ls = L(cur.id); if(ls.readDone || ls.end) return;
+  if(visible($("#endmark"))){ ls.end = true; save(); updateReadbar(); }
+}
+$("#lapDlg").addEventListener("scroll", checkEnd, {passive: true});
+let tick = 0;
+setInterval(() => {
+  if(document.hidden) return;
+  /* rivals only move while the student is in the race */
+  if(st.name && st.team && (st.crossed === null || st.crossed === undefined) && !teacher){
+    st.active++; if(++tick % 5 === 0) save();
+  }
+  renderCircus();
+  if(!cur || !$("#lapDlg").open) return;
+  const ls = L(cur.id);
+  if(!ls.readDone){
+    if($$("#readSec .card").some(visible)){ ls.read++; save(); }
+    checkEnd(); updateReadbar();
+  }
+  if(ls.alock && ls.alock.seen >= ls.alock.need){ unlockAct(); }
+  const lk = curLock(ls);
+  if(lk){
+    if(refsOf(lk).some(id => visible(document.getElementById(id)))){ lk.seen++; save(); }
+    if(lk === ls.alock){ if(lk.seen >= lk.need) unlockAct(); else updateLockNote(); }
+    else if(lk.seen >= lk.need){ renderRace(); renderLaps(); }
+    else renderRaceLockText(lk);
+  }
+  updatePill();
+}, 1000);
+function renderRaceLockText(lk){
+  const btn = $("#again"); if(!btn) return;
+  const p = btn.closest(".race").querySelectorAll("p")[1];
+  if(p) p.innerHTML = `The answer is in the <mark>highlighted</mark> part of the notes. Reread it (the timer runs while it is on your screen: ${fmt(lk.need - lk.seen)} left) and then sprint again with new questions.`;
+}
+
+/* ================= VICTORY CEREMONY: SHORT ANSWERS ================= */
+function wc(t){ t = (t || "").trim(); return t ? t.split(/\s+/).length : 0; }
+function saReady(){ return SHORT.every((q, i) => teacher || wc((st.sa || {})[i]) >= SA_MIN); }
+function openCeremony(){
+  closeLap(); st.sa = st.sa || {};
+  const body = $("#saBody");
+  body.innerHTML = `<p>All five laps are done! Before you receive your palm branch, the winner’s prize in Roman chariot races, answer these four questions in your own words. Write at least ${SA_MIN} words for each one (one or two sentences). Use the sentence starter in each box if it helps, and look back at the laps if you need to. Your teacher will read and grade them. Your answers save automatically.</p>` +
+    SHORT.map((q, i) => `<div class="sa"><label for="sa${i}"><b>${i + 1}.</b> ${esc(q.q)}</label><textarea id="sa${i}" rows="3" placeholder="Sentence starter: ${esc(q.start)}"></textarea><p class="small sa-count" id="sac${i}"></p></div>`).join("") +
+    `<button class="btn" id="saSubmit">Submit my answers and claim the palm branch</button><p class="feedback" id="saMsg"></p>`;
+  SHORT.forEach((q, i) => {
+    const t = $("#sa" + i); t.value = st.sa[i] || "";
+    const upd = () => { const n = wc(t.value); $("#sac" + i).textContent = n >= SA_MIN ? `✓ ${n} words` : `${n} of ${SA_MIN} words`; $("#sac" + i).style.color = n >= SA_MIN ? "var(--good)" : ""; $("#saSubmit").disabled = !saReady(); };
+    t.addEventListener("input", () => { st.sa[i] = t.value; save(); upd(); });
+    upd();
+  });
+  $("#saSubmit").onclick = () => {
+    if(!saReady()){ $("#saMsg").className = "feedback bad"; $("#saMsg").textContent = `Each answer needs at least ${SA_MIN} words.`; return; }
+    st.saDone = true; save(); $("#saDlg").close(); finish();
+  };
+  renderLaps();
+  const d = $("#saDlg"); if(!d.open) d.showModal();
+}
+$("#saBtn").onclick = openCeremony;
+$("#saClose").onclick = () => $("#saDlg").close();
+
+/* ================= FINISH ================= */
+function finish(){
+  if(!st.finished){ st.finished = Date.now(); save(); }
+  closeLap(); renderLaps(); openFinish(!st.autoDl);
+}
+function minutesIn(){ return st.started ? Math.max(1, Math.round(((st.finished || Date.now()) - st.started) / 60000)) : null; }
+function openFinish(autoDownload){
+  const rows = LAPS.map(l => `<tr><td>Lap ${l.n}: ${esc(l.title)}</td><td class="num">${lapGrade(l)}%</td></tr>`).join("");
+  const place = myPlace();
+  $("#finBody").innerHTML = `
+    <div class="palm" aria-hidden="true">🌿🏆🌿</div>
+    ${strip(6, "go").replace('id="raceCh"', 'id="finCh"')}
+    <p style="font-size:20px"><strong>Victory, ${esc(st.name)}!</strong> You drove all five laps${minutesIn() ? ` in about ${minutesIn()} minute${minutesIn() === 1 ? "" : "s"}` : ""} and crossed the line in <strong>${ord(place)} place</strong> for the ${esc(team(st.team).name)}${place === 1 ? ". The palm branch is yours!" : ". Every finisher earns a palm branch today!"}</p>
+    <table class="results"><thead><tr><th>Lap</th><th class="num">Grade</th></tr></thead><tbody>${rows}<tr class="total"><td>Overall</td><td class="num">${overall()}%</td></tr></tbody></table>
+    <p class="small">Each lap starts at 100: minus 10 for each sprint miss and 2 for each activity item missed on the first try (lowest lap grade 50). Your race place does not change your grade.</p>
+    <p class="small">Your four short answers are included in your report for your teacher to grade.</p>
+    <p><strong>Your finish code for the Canvas Final Check:</strong></p>
+    <div class="bigcode">${CODE}</div>
+    <p class="small">“Palma” is Latin for the palm branch that winning charioteers received.</p>
+    <p><strong>Turn in your report:</strong> download it as a PDF, then upload the PDF to the Canvas assignment for this lesson.</p>
+    <div class="btnrow"><button class="btn" id="pdfBtn">Download my report (PDF)</button><button class="btn alt" id="printBtn">Print or save as PDF instead</button></div>
+    <p class="feedback" id="pdfMsg" aria-live="polite"></p>`;
+  $("#pdfBtn").onclick = downloadPDF;
+  $("#printBtn").onclick = printReport;
+  const d = $("#finDlg"); if(!d.open) d.showModal();
+  setTimeout(() => { const s = $("#finCh"); if(s){ s.style.left = "88%"; setTimeout(() => { s.classList.remove("go"); s.classList.add("idle"); }, 1500); } }, 200);
+  if(autoDownload) setTimeout(() => { if(downloadPDF()){ st.autoDl = true; save(); } }, 900);
+}
+$("#finClose").onclick = () => $("#finDlg").close();
+$("#resultsBtn").onclick = () => openFinish(false);
+
+function reportLines(){
+  const out = [], P = (t, o) => out.push(Object.assign({t}, o || {}));
+  P("Ancient Roman Art: Chariot Race at the Circus Maximus - Lesson Report", {size: 16, bold: true, gap: 6});
+  P("Fine Arts Survey", {size: 11});
+  P(`Name: ${st.name}`, {bold: true, gap: 6});
+  P(`Team: ${team(st.team).name}   Race place: ${ord(myPlace())} of 4 (for fun, not graded)`);
+  P(`Finished: ${new Date(st.finished || Date.now()).toLocaleString()}`);
+  if(minutesIn()) P(`Time in the lesson: about ${minutesIn()} minute${minutesIn() === 1 ? "" : "s"}`);
+  P(`Overall grade: ${overall()}%`, {bold: true});
+  P(`Finish code for the Canvas Final Check: ${CODE}`);
+  LAPS.forEach(l => {
+    const ls = L(l.id);
+    P(`Lap ${l.n}: ${l.title}  -  ${lapGrade(l)}%`, {size: 13, bold: true, gap: 12});
+    P(`Reading time: ${fmt(ls.read)} (minimum ${fmt(ls.need || 0)})`);
+    l.acts.forEach((a, i) => { const s = ls.acts[i] || {}; P(`${a.title.replace(/^Try it: /, "Try it - ")}: ${s.first || 0} of ${a.max} correct on the first try`); });
+    (ls.alog || []).forEach(e => P(`   Reread after a wrong answer (${e.act.replace(/^Try it: /, "")}): ${e.item}`, {size: 10}));
+    const m = ls.race.misses;
+    P(`Sprint: ${m === 0 ? "no misses" : m + (m === 1 ? " miss" : " misses")}`);
+    ls.race.log.forEach(e => P(`   Missed and reread: ${e.q}${e.timeout ? " (time ran out)" : ""}`, {size: 10}));
+  });
+  P("Short answers (graded by your teacher)", {size: 13, bold: true, gap: 12});
+  SHORT.forEach((q, i) => { P(`${i + 1}. ${q.q}`, {bold: true, gap: 6}); P(((st.sa || {})[i] || "(no answer)").trim()); });
+  P("Grading: each lap starts at 100, minus 10 for each sprint miss and 2 for each activity item missed on the first try (lowest lap grade 50). The overall grade is the average of the five laps.", {size: 10, gap: 12});
+  P("Upload this PDF to the Canvas assignment for this lesson.", {bold: true, gap: 4});
+  return out;
+}
+function plain(t){ return String(t).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, "-").replace(/…/g, "...").replace(/[^\x00-\xFF]/g, ""); }
+function fileName(){ return ("Roman Art Chariot Race - " + st.name).replace(/[^\w\- ]+/g, "").trim() + ".pdf"; }
+function downloadPDF(){
+  const msg = $("#pdfMsg");
+  if(!(window.jspdf && window.jspdf.jsPDF)){ if(msg){ msg.className = "feedback bad"; msg.textContent = "The PDF maker didn’t load. Use “Print or save as PDF instead” and choose Save as PDF."; } return false; }
+  try{
+    const doc = new window.jspdf.jsPDF({unit: "pt", format: "letter"});
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 54; let y = M;
+    reportLines().forEach(l => {
+      const size = l.size || 11; doc.setFont("helvetica", l.bold ? "bold" : "normal"); doc.setFontSize(size);
+      y += l.gap || 0;
+      doc.splitTextToSize(plain(l.t), W - 2 * M).forEach(line => {
+        if(y + size > H - M){ doc.addPage(); y = M; }
+        doc.text(line, M, y + size); y += size * 1.35;
+      });
+    });
+    doc.save(fileName());
+    if(msg){ msg.className = "feedback good"; msg.textContent = `Downloaded “${fileName()}”. Check your Downloads folder, then upload it to Canvas.`; }
+    return true;
+  }catch(e){ if(msg){ msg.className = "feedback bad"; msg.textContent = "The download was blocked. Use “Print or save as PDF instead” and choose Save as PDF."; } return false; }
+}
+function printReport(){
+  let div = $("#printReport");
+  if(!div){ div = document.createElement("div"); div.id = "printReport"; document.body.appendChild(div);
+    const css = document.createElement("style"); css.textContent = "#printReport{display:none}@media print{body>*:not(#printReport){display:none!important}#printReport{display:block;font-family:Arial,sans-serif;color:#000;padding:0 8px}#printReport p{margin:3px 0}}"; document.head.appendChild(css); }
+  div.innerHTML = reportLines().map(l => `<p style="font-size:${(l.size || 11) + 1}px;${l.bold ? "font-weight:700;" : ""}margin-top:${(l.gap || 0) + 3}px">${esc(l.t)}</p>`).join("");
+  window.print();
+}
+
+/* ================= IMAGE ZOOM ================= */
+let zoomFrom = null;
+$("#lapBody").addEventListener("click", e => {
+  const b = e.target.closest(".zoom"); if(!b) return;
+  const img = $("img", b); zoomFrom = b;
+  $("#zoomImg").src = img.src.replace(/width=\d+/, "width=1400"); $("#zoomImg").alt = img.alt; $("#zoomCap").textContent = b.dataset.cap;
+  $("#zoomDlg").showModal();
+});
+$("#zoomClose").onclick = () => $("#zoomDlg").close();
+$("#zoomDlg").addEventListener("click", e => { if(e.target.id === "zoomDlg" || e.target.id === "zoomImg") $("#zoomDlg").close(); });
+$("#zoomDlg").addEventListener("close", () => { if(zoomFrom) zoomFrom.focus(); });
+
+/* ================= START ================= */
+$("#teamPick").insertAdjacentHTML("beforeend", TEAMS.map(t => `<label class="team"><input type="radio" name="team" value="${t.id}" required><span class="dot" style="background:${t.color}"></span>${t.name}</label>`).join(""));
+$("#lapClose").onclick = closeLap;
+$("#lapDlg").addEventListener("close", () => { if($("#lapDlg").open) return; clearInterval(raceTimer); R = null; cur = null; $("#pill").hidden = true; renderLaps(); });
+$("#signinForm").addEventListener("submit", e => {
+  const n = $("#nameIn").value.trim(), tm = ($("input[name=team]:checked") || {}).value;
+  if(!n || !tm){ e.preventDefault(); $("#signMsg").textContent = !n ? "Type your name first." : "Choose a team."; return; }
+  st.name = n; st.team = tm; st.started = st.started || Date.now(); setupRivals(); save(); renderLaps();
+});
+$("#signin").addEventListener("cancel", e => { if(!st.name) e.preventDefault(); });
+$("#resetBtn").onclick = () => {
+  if(confirm("Erase all progress on this device and start over?")){
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    st = fresh(); LAPS.forEach(l => l.acts.forEach(a => { delete a._order; delete a._opts; delete a._cur; delete a._o; delete a._sel; delete a._mk; delete a._om; delete a._bad; }));
+    renderLaps(); $("#signin").showModal();
+  }
+};
+renderWords(); buildCircus(); buildLaps(); renderLaps();
+if(!st.name || !st.team) $("#signin").showModal();
+else if(LAPS.every(lapComplete) && !st.finished) openCeremony();
+</script>
+</body>
+</html>

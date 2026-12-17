@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fine Arts Survey</title>
 <style>
-:root{--bg:#F3F1EC;--surface:#FFFFFF;--ink:#1E2A33;--muted:#566370;--line:#D8D4CB;--blue:#2F6286;--gold:#9A7420;--rose:#A2453A;--plum:#6B3F8F;--moss:#2E6B3F;--pink:#C8296A;--teal:#16798F;--slate:#4A5568;--violet:#5B3FD9;color-scheme:light}
-@media (prefers-color-scheme: dark){:root{--bg:#151A1F;--surface:#1F262D;--ink:#E9EDF0;--muted:#A3AFBA;--line:#36414B;--blue:#7DB0D6;--gold:#E0BE62;--rose:#E08A7E;--plum:#C29BE0;--moss:#8FD18A;--pink:#F07AAA;--teal:#6CC9DE;--slate:#B7C2CF;--violet:#A897FF;color-scheme:dark}}
+:root{--bg:#F3F1EC;--surface:#FFFFFF;--ink:#1E2A33;--muted:#566370;--line:#D8D4CB;--blue:#2F6286;--gold:#9A7420;--rose:#A2453A;--plum:#6B3F8F;--moss:#2E6B3F;--pink:#C8296A;--teal:#16798F;--slate:#4A5568;--violet:#5B3FD9;--clay:#8A5A2B;--indigo:#3B4A9E;--olive:#6B7A1F;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#151A1F;--surface:#1F262D;--ink:#E9EDF0;--muted:#A3AFBA;--line:#36414B;--blue:#7DB0D6;--gold:#E0BE62;--rose:#E08A7E;--plum:#C29BE0;--moss:#8FD18A;--pink:#F07AAA;--teal:#6CC9DE;--slate:#B7C2CF;--violet:#A897FF;--clay:#D9A066;--indigo:#9AA8F0;--olive:#C5D16A;color-scheme:dark}}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif;font-size:18px;line-height:1.5}
 main{max-width:640px;margin:0 auto;padding:40px 20px}
 h1{font-family:Garamond,"Times New Roman",serif;font-size:44px;margin:0 0 6px}
@@ -29,6 +29,12 @@ a.jazz{border-left-color:var(--teal)}
 a.jazz:hover{border-color:var(--teal)}
 a.show{border-left-color:var(--violet)}
 a.show:hover{border-color:var(--violet)}
+a.ancient{border-left-color:var(--clay)}
+a.ancient:hover{border-color:var(--clay)}
+a.medieval{border-left-color:var(--indigo)}
+a.medieval:hover{border-color:var(--indigo)}
+a.ren{border-left-color:var(--olive)}
+a.ren:hover{border-color:var(--olive)}
 a.review{border-left-color:var(--slate)}
 a.review:hover{border-color:var(--slate)}
 a b{display:block;font-size:20px}
@@ -39,6 +45,28 @@ a span{color:var(--muted);font-size:16px}
 <main>
 <h1>Fine Arts Survey</h1>
 <p>Choose a lesson.</p>
+
+<h2>The Beginnings of Art and Music</h2>
+<p>Prehistory to Ancient Egypt</p>
+<a class="ancient" href="beginnings-cave-walls-to-egypt.html"><b>Beginnings of Art and Music</b><span>From Cave Walls to Egypt</span></a>
+
+<h2>Ancient Greece</h2>
+<p>About 800–146 BCE</p>
+<a class="ancient" href="ancient-greece-journey.html"><b>Ancient Greece: Where Western Arts Began</b><span>Art, Theater, Dance, and Music</span></a>
+
+<h2>Ancient Rome</h2>
+<p>About 509 BCE–476 CE</p>
+<a class="ancient" href="ancient-rome-chariot-race.html"><b>Ancient Roman Art: The Chariot Race</b><span>Race through the Circus Maximus</span></a>
+
+<h2>The Middle Ages</h2>
+<p>About 500–1400</p>
+<a class="medieval" href="middle-ages-1-cathedral-builder.html"><b>The Middle Ages, Part 1: The Cathedral Builder</b><span>Byzantine Art, Medieval Drama, Gregorian Chant, and Hildegard of Bingen</span></a>
+<a class="medieval" href="middle-ages-2-medieval-fair.html"><b>The Middle Ages, Part 2: Faith, Castles, and the Arts</b><span>The Medieval Fair</span></a>
+
+<h2>The Renaissance</h2>
+<p>About 1400–1600</p>
+<a class="ren" href="renaissance-1-mona-lisa-heist.html"><b>The Renaissance, Part 1: A Rebirth of the Arts</b><span>The Mona Lisa Heist</span></a>
+<a class="ren" href="renaissance-2-dowland-tour.html"><b>The Renaissance, Part 2: Looking Closely, Laughing Loudly, and Dancing at Court</b><span>Dowland's European Tour</span></a>
 
 <h2>The Baroque Period</h2>
 <p>About 1600–1750</p>
@@ -67,6 +95,7 @@ a span{color:var(--muted);font-size:16px}
 <h2>The Postmodern Period</h2>
 <p>About 1945–2000</p>
 <a class="post" href="postmodernism-jungle-of-styles.html"><b>Postmodernism: The Jungle of Styles</b><span>Chance, Repetition, Pop, and a World of Many Styles</span></a>
+<a class="post" href="postmodernism-jungle-of-styles-class.html"><b>Postmodernism: The Jungle of Styles (Class Edition)</b><span>Class game on the projector</span></a>
 
 <h2>The 21st Century</h2>
 <p>About 2000–today</p>
@@ -82,6 +111,10 @@ a span{color:var(--muted);font-size:16px}
 <a class="review" href="study-guide-romantic-to-21st-century.html"><b>Study Guide</b><span>The people, works, and words to know for the unit test</span></a>
 <a class="review" href="flashcards-romantic-to-21st-century.html"><b>Flashcards</b><span>Flip, sort, and practice 123 cards by lesson</span></a>
 <a class="review" href="memory-game-romantic-to-21st-century.html"><b>Memory Game</b><span>Find the pairs before the time runs out</span></a>
+
+<h2>Course Review</h2>
+<p>The whole Fine Arts Survey</p>
+<a class="review" href="deep-dig-review-game.html"><b>Deep Dig: Fine Arts Survey Class Game</b><span>Review the whole course, then dig for the rarest answers</span></a>
 </main>
 </body>
 </html>
