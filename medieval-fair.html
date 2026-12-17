@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Medieval Fair</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Noto+Music&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<style>
+:root{
+  --field:#EFE6CF; --field2:#E6DABB; --green:#23452F; --green-dk:#16301F; --gold:#E2B33C; --gold-dk:#A87F17;
+  --ink:#2A2118; --ink-soft:#5B4E3C; --paper:#FFFCF4; --line:#DCCFAE; --wax:#9E2A22; --wax-dk:#6E1C16;
+  --good:#2E7D4F; --miss:#B3261E; --hl:#FFE27A;
+  --display:"Cinzel",Georgia,"Times New Roman",serif;
+  --body:"Atkinson Hyperlegible",Verdana,Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--body);color:var(--ink);font-size:17px;line-height:1.55;
+  background-color:var(--field);
+  background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.35) 0 2px,transparent 3px),radial-gradient(circle at 70% 80%,rgba(120,90,40,.08) 0 2px,transparent 3px);
+  background-size:38px 38px,52px 52px;
+}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+
+/* Banner */
+.board{background:var(--green);color:#fff;border-radius:14px;padding:16px 20px;display:grid;grid-template-columns:1fr auto;gap:10px 24px;align-items:center;box-shadow:0 6px 0 var(--green-dk);position:relative;overflow:hidden}
+.board::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,var(--gold) 0 22px,var(--wax) 22px 44px,#F5ECD6 44px 66px)}
+.board h1{font-family:var(--display);font-weight:800;font-size:clamp(24px,3.8vw,38px);line-height:1.05;margin:0;color:var(--gold);letter-spacing:.5px}
+.board .sub{margin:6px 0 10px;color:#DDE8DC;font-size:15px}
+.board .right{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:flex-end;padding-bottom:8px}
+.stat{text-align:center}
+.stat b{display:block;font-family:var(--display);font-weight:800;font-size:26px;color:#fff;line-height:1}
+.stat span{font-size:13px;color:#DDE8DC}
+.passport{background:#F5ECD6;border-radius:10px;padding:8px 10px 4px;color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold-dk)}
+.passport-h{font-family:var(--display);font-size:12px;font-weight:800;text-align:center;letter-spacing:1px;margin:0 0 4px;color:var(--ink-soft)}
+.code{display:flex;gap:6px}
+.code i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:18px;color:#B9A985;border:2px dashed #B9A985}
+.code i.on{color:var(--gold);border:0;background:radial-gradient(circle at 35% 30%,#C2463B,var(--wax) 60%,var(--wax-dk));box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.fairgoer{grid-column:1/-1;font-size:14px;color:#DDE8DC;margin:0}
+.results-btn{font-family:var(--display);font-weight:800;font-size:15px;background:var(--gold);color:var(--green-dk);border:0;border-radius:10px;padding:10px 14px;cursor:pointer;box-shadow:0 4px 0 var(--gold-dk)}
+
+/* Fair: stalls */
+.fair{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.stall{position:relative;display:flex;flex-direction:column;text-align:left;border:2px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:var(--paper);padding:0 0 14px;cursor:pointer;box-shadow:0 5px 0 var(--field2);min-height:250px}
+.stall:hover .stall-title,.stall:focus-visible .stall-title{text-decoration:underline;text-underline-offset:4px}
+.awning{display:block;height:34px;border-radius:10px 10px 0 0;background:repeating-linear-gradient(90deg,var(--sc) 0 28px,#FFF6E0 28px 56px);margin:0 -2px}
+.scallop{display:block;height:12px;margin:0 -2px;background:radial-gradient(circle at 14px 0,var(--sc) 13px,transparent 14px) 0 0/56px 12px repeat-x,radial-gradient(circle at 42px 0,#FFF6E0 13px,transparent 14px) 0 0/56px 12px repeat-x}
+.sign{position:absolute;left:14px;top:56px;font-family:var(--display);font-weight:800;font-size:15px;color:#fff;background:var(--sc);border-radius:6px;padding:2px 9px}
+.seal{position:absolute;right:14px;top:56px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:24px;color:#BBAA86;border:2px dashed #C9B994;background:transparent}
+.stall.complete .seal{border:0;color:var(--gold);background:radial-gradient(circle at 35% 30%,#C2463B,var(--wax) 60%,var(--wax-dk));box-shadow:0 3px 0 rgba(0,0,0,.25),inset 0 0 0 4px rgba(0,0,0,.12)}
+.stall.complete.fresh .seal{animation:stamp .6s ease-out}
+@keyframes stamp{0%{transform:scale(1.9) rotate(-25deg);opacity:0}60%{transform:scale(.92) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.stall-icon{display:block;font-size:30px;line-height:1;margin:46px 16px 0}
+.stall-title{display:block;font-family:var(--display);font-weight:800;font-size:clamp(18px,2.1vw,21px);line-height:1.15;margin:8px 80px 0 16px;color:var(--ink)}
+.stall-desc{display:block;margin:6px 16px 10px;font-size:15px;color:var(--ink-soft)}
+.steps{display:flex;gap:6px;margin:auto 16px 8px;flex-wrap:wrap}
+.steps i{font-style:normal;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:20px;background:#F1E9D4;color:var(--ink-soft)}
+.steps i.on{background:var(--good);color:#fff}
+.status{display:block;margin:0 16px;font-size:14px;font-weight:700;color:var(--ink)}
+
+/* Below fair */
+.deck-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:18px;margin-top:24px;align-items:start}
+.towel{background:var(--paper);border-radius:14px;padding:16px 20px;box-shadow:0 3px 0 var(--line)}
+.towel h2{font-family:var(--display);font-weight:800;font-size:20px;margin:0 0 8px;color:var(--green)}
+.towel ol{margin:0;padding-left:20px}
+.towel li{margin:4px 0}
+dl.words{margin:0;columns:2 260px;column-gap:28px}
+dl.words dt{font-weight:700;margin-top:8px;break-after:avoid}
+dl.words dd{margin:0;color:var(--ink-soft);break-inside:avoid}
+.small{font-size:14px;color:var(--ink-soft)}
+.linkish{background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;padding:0;font-size:14px}
+mark,.missed{background:var(--hl)!important;color:var(--ink)!important;box-shadow:0 0 0 5px var(--hl);border-radius:3px}
+
+/* Dialogs */
+dialog{border:0;padding:0;border-radius:16px;max-width:880px;width:calc(100% - 24px);max-height:calc(100vh - 24px);color:var(--ink);background:var(--paper);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(22,48,31,.74)}
+.dlg-head{position:sticky;top:0;z-index:5;background:var(--lc,var(--green));color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dlg-head h2{font-family:var(--display);font-weight:800;margin:0;font-size:clamp(18px,3vw,24px);line-height:1.1}
+.close{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700}
+.dlg-top{position:sticky;top:0;z-index:6}
+.dlg-top .dlg-head{position:static}
+.pill[hidden]{display:none}
+.pill{display:block;margin:0;background:var(--hl);color:var(--ink);font-weight:700;padding:8px 18px;border:0;width:100%;text-align:left;cursor:pointer;font-size:15px}
+.dlg-body{padding:18px 22px 26px}
+.dlg-body h3{font-family:var(--display);font-weight:800;font-size:20px;color:var(--green);margin:28px 0 10px}
+.dlg-body h3:first-child{margin-top:4px}
+.card{border-left:6px solid var(--lc);background:#FBF5E6;border-radius:0 10px 10px 0;padding:12px 16px;margin:12px 0}
+.card h4{margin:0 0 4px;font-size:18px}
+.card p{margin:8px 0;max-width:72ch}
+.figs{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 4px;align-items:flex-start}
+figure{margin:0;flex:1 1 230px;max-width:100%}
+figure[hidden]{display:none}
+.zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px}
+.zoom:hover img,.zoom:focus-visible img{outline:3px solid var(--gold-dk);outline-offset:2px}
+figure img{max-width:100%;max-height:360px;border-radius:8px;display:block;background:#E9DFC6}
+figcaption{font-size:14px;color:var(--ink-soft);margin-top:4px;max-width:72ch}
+dialog.zoom-dlg{background:#1C160F;color:#fff;max-width:min(92vw,820px);width:auto;padding:14px 14px 10px;text-align:center}
+dialog.zoom-dlg::backdrop{background:rgba(15,12,8,.9)}
+#zoomImg{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:6px;cursor:zoom-out}
+#zoomCap{margin:10px 0 0;font-size:15px;max-width:70ch;margin-inline:auto}
+.zoom-close{display:block;margin:0 0 10px auto;background:rgba(255,255,255,.18)}
+.clefs{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 4px}
+.clef{flex:1 1 150px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:center}
+.clef .g{display:block;font-family:"Noto Music","Segoe UI Symbol","Apple Symbols",serif;font-size:54px;line-height:1.25;height:72px}
+.clef b{display:block}
+.clef span{font-size:14px;color:var(--ink-soft)}
+.readbar{border-radius:12px;background:var(--green);color:#fff;padding:14px 16px;margin-top:16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.readbar p{margin:0}
+.meter{height:10px;border-radius:5px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:6px;min-width:200px}
+.meter span{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.readbar .btn{background:var(--gold);color:var(--green-dk);margin:0}
+.sa{margin:16px 0}
+.sa label{display:block;margin-bottom:6px;max-width:72ch}
+.sa textarea{width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);font:inherit;resize:vertical;background:#fff}
+.sa textarea:focus{border-color:var(--gold-dk);outline:none}
+.sa-count{margin:4px 0 0}
+.locknote{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--hl);font-weight:700;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.locknote .btn{margin:0;background:#fff;color:var(--ink)}
+.locked{border:2px dashed var(--line);border-radius:12px;padding:16px;color:var(--ink-soft);background:#FBF7EC}
+.act{border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:#fff}
+.act.done{border-color:var(--good)}
+.act.optional{border-style:dashed}
+.act-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.act-head h4{margin:0;font-size:18px}
+.badge{font-size:13px;font-weight:700;padding:2px 10px;border-radius:20px;background:#F1E9D4;color:var(--ink-soft)}
+.act.done .badge{background:var(--good);color:#fff}
+.act p{margin:8px 0;max-width:72ch}
+.row{display:grid;grid-template-columns:1fr minmax(170px,260px);gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.row:last-of-type{border-bottom:0}
+.row select{padding:8px;border-radius:8px;border:2px solid var(--line);background:#fff;width:100%}
+.row.ok select{border-color:var(--good);background:#EAF6EE}
+.row.bad select{border-color:var(--miss);background:#FCEDEC}
+.btn{background:var(--green);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn.alt{background:#F1E9D4;color:var(--ink)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.feedback{margin-top:8px;font-weight:700;min-height:1.4em}
+.feedback.good{color:var(--good)}
+.feedback.bad{color:var(--miss)}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--gold-dk)}
+.opt.ok{border-color:var(--good);background:#EAF6EE}
+.opt.bad{border-color:var(--miss);background:#FCEDEC}
+.order-list{list-style:none;padding:0;margin:8px 0}
+.order-list li{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}
+.order-list li.ok{border-color:var(--good);background:#EAF6EE}
+.order-list li.bad{border-color:var(--miss);background:#FCEDEC}
+.order-list li span{flex:1}
+.mv{border:0;background:#F1E9D4;border-radius:6px;width:34px;height:34px;cursor:pointer;font-weight:700}
+.video{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:var(--green);margin:8px 0}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* Listening labs */
+.lab-part{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btnrow .btn{margin-top:4px}
+.myst{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.myst:last-child{border-bottom:0}
+.myst .feedback{grid-column:1/-1;margin-top:0}
+.myst > div:first-child{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.myst > div:first-child .btn{margin:0}
+.neume{width:180px;height:84px;background:#F6EBCF;border-radius:8px;border:1px solid var(--line)}
+.neume rect{fill:#2A2118}
+.neume line{stroke:#2A2118;stroke-width:2}
+.btn.playing{box-shadow:0 0 0 3px var(--gold)}
+.btn.right,.btn.right[disabled]{background:var(--good);color:#fff;opacity:1}
+
+/* Riddles (timed challenge) */
+.race{margin-top:18px;padding:16px;border-radius:12px;background:var(--green);color:#fff}
+.race p{margin:6px 0}
+.race .btn{background:var(--gold);color:var(--green-dk);font-family:var(--display);font-weight:800}
+.race .btn.alt{background:rgba(255,255,255,.15);color:#fff;font-family:var(--body);font-weight:700}
+.coins{display:flex;gap:10px;margin:8px 0 12px;align-items:center}
+.coins i{width:30px;height:30px;border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:block}
+.coins i.on{border:0;background:radial-gradient(circle at 35% 30%,#FFE9A3,var(--gold) 55%,var(--gold-dk));box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.coins i.on.new{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.coins .lbl{font-size:14px;color:#DDE8DC;margin-left:6px}
+.race-card{background:#fff;color:var(--ink);border-radius:10px;padding:12px 14px}
+.timer{height:14px;border-radius:7px;background:rgba(255,255,255,.2);overflow:hidden}
+.timer > div{height:100%;background:var(--gold);width:100%}
+.timer.low > div{background:#E1453C}
+.race-meta{display:flex;justify-content:space-between;font-size:14px;color:#DDE8DC;margin:6px 0 2px}
+.race-q{font-size:20px;font-weight:700;margin:4px 0}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.25);max-width:90vw}
+
+/* Finish */
+table.results{border-collapse:collapse;width:100%;margin:10px 0}
+table.results th,table.results td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+table.results td.num,table.results th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.results tr.total td{font-weight:700;border-top:2px solid var(--ink)}
+.bigcode{font-family:var(--display);font-weight:800;font-size:42px;color:var(--green-dk);letter-spacing:8px;text-align:center;background:var(--gold);border-radius:12px;padding:6px;margin:10px 0}
+.final-seals{display:flex;gap:10px;justify-content:center;margin:6px 0 14px}
+.final-seals i{font-style:normal;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:24px;color:var(--gold);background:radial-gradient(circle at 35% 30%,#C2463B,var(--wax) 60%,var(--wax-dk));box-shadow:0 3px 0 rgba(0,0,0,.25);animation:stamp .6s ease-out both}
+label.field{display:block;margin:10px 0}
+label.field input{display:block;width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);margin-top:4px;background:#fff}
+
+@media (max-width:900px){ .fair{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:760px){
+  .board{grid-template-columns:1fr}
+  .board .right{justify-content:flex-start}
+  .deck-grid{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr}
+  .dlg-body{padding:14px 14px 22px}
+  .myst{grid-template-columns:1fr}
+}
+@media (max-width:560px){ .fair{grid-template-columns:1fr} .stall{min-height:0} .code i{width:30px;height:30px;font-size:15px} }
+@media (prefers-reduced-motion: reduce){
+  .stall.complete.fresh .seal,.final-seals i,.coins i.on.new{animation:none!important}
+  .meter span{transition:none}
+}
+@media print{ body{background:#fff} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="board">
+    <div>
+      <h1>The Medieval Fair</h1>
+      <p class="sub">Faith, Castles, and the Arts · about 500–1400. Visit all six stalls in any order. Each stall you finish stamps one letter in your guild passport.</p>
+    </div>
+    <div class="right">
+      <div class="stat"><b id="stallsDone">0/6</b><span>stalls finished</span></div>
+      <div class="passport" aria-label="Guild passport">
+        <p class="passport-h">GUILD PASSPORT</p>
+        <div class="code">
+          <i data-slot="0">?</i><i data-slot="1">?</i><i data-slot="2">?</i><i data-slot="3">?</i><i data-slot="4">?</i><i data-slot="5">?</i>
+        </div>
+      </div>
+      <button class="results-btn" id="saBtn" hidden>Last call: short answers</button>
+      <button class="results-btn" id="resultsBtn" hidden>See my results</button>
+    </div>
+    <p class="fairgoer" id="fairgoerLine"></p>
+  </header>
+
+  <section class="fair" id="fair" aria-label="The fair: six stalls"></section>
+
+  <div class="deck-grid">
+    <section class="towel">
+      <h2>How the fair works</h2>
+      <ol>
+        <li>Tap a stall to open it and read every card. The activities open when you finish reading.</li>
+        <li>Finish every “Try it” activity at the stall. A wrong answer sends you to reread the <mark>highlighted</mark> part of the notes before you can try again. Turn your sound on for the Minstrels’ Corner and the Scribe’s Desk.</li>
+        <li>Answer the stallkeeper’s riddles: 3 questions in a row, 20 seconds each. A wrong answer sends you to reread the <mark>highlighted</mark> part of the notes, then you try again with new riddles.</li>
+        <li>When all six stalls are stamped, answer the town crier’s last call: four short questions in your own words. Then your report downloads as a PDF. Upload it to Canvas.</li>
+      </ol>
+      <p class="small">Your progress saves on this device. <button class="linkish" id="resetBtn">Start over</button></p>
+    </section>
+    <section class="towel">
+      <h2>Words to know</h2>
+      <dl class="words" id="words"></dl>
+    </section>
+  </div>
+</div>
+
+<!-- Check-in -->
+<dialog id="signin" style="--lc:var(--green)">
+  <form method="dialog" id="signinForm">
+    <div class="dlg-head"><h2>Welcome to the fair!</h2></div>
+    <div class="dlg-body">
+      <p>The gates are open! Today you’ll visit six stalls to discover how the Church and everyday life in the Middle Ages shaped art, theater, dance, and music.</p>
+      <p><strong>Keep today’s question in mind:</strong> How did the Church and daily life in the Middle Ages shape art, theater, dance, and music?</p>
+      <label class="field">Your first and last name<input id="nameIn" required autocomplete="name"></label>
+      <button class="btn" value="go">Enter the fair</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Stall -->
+<dialog id="stallDlg">
+  <div class="dlg-top">
+    <div class="dlg-head"><h2 id="stallTitle"></h2><button class="close" id="stallClose">Back to the fair</button></div>
+    <button class="pill" id="pill" hidden></button>
+  </div>
+  <div class="dlg-body" id="stallBody"></div>
+</dialog>
+
+<!-- Last call -->
+<dialog id="saDlg" style="--lc:var(--green)">
+  <div class="dlg-head"><h2>The town crier’s last call</h2><button class="close" id="saClose">Save and close</button></div>
+  <div class="dlg-body" id="saBody"></div>
+</dialog>
+
+<!-- Finish -->
+<dialog id="endDlg" style="--lc:var(--green)">
+  <div class="dlg-head"><h2>Your passport is complete!</h2><button class="close" id="endClose">Close</button></div>
+  <div class="dlg-body" id="endBody"></div>
+</dialog>
+
+<!-- Picture zoom -->
+<dialog id="zoomDlg" class="zoom-dlg" aria-label="Enlarged picture">
+  <button class="close zoom-close" id="zoomClose">Close ✕</button>
+  <img id="zoomImg" alt="">
+  <p id="zoomCap"></p>
+</dialog>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+/* ================= CONTENT ================= */
+const CODE = "CAROLE";
+const RACE_SECONDS = 20;
+const RACE_LEN = 3;
+const SA_MIN = 10;
+const SHORT = [
+  {q:"Choose one art form from the fair (visual art, theater, dance, or music). Give one example of how faith and the Church shaped it.", start:"In …, the Church shaped it because…"},
+  {q:"Now give one example of art, theater, dance, or music that was made for everyday life instead of for the Church. Who was it for?", start:"One example made for everyday life is… It was for…"},
+  {q:"In your own words, what is the difference between monophony and polyphony?", start:"Monophony is… Polyphony is…"},
+  {q:"Look again at the April page from the Très Riches Heures (at the Town Crier’s stall). Describe one thing you see. What does it tell you about life for nobles in the Middle Ages?", start:"I see… This tells me that nobles…"}
+];
+
+const WORDS = [
+  ["Middle Ages (Medieval period)","A time in Europe from about 500 to 1400, between ancient Rome and the Renaissance."],
+  ["Illuminated manuscript","A handwritten book decorated with bright colors and gold."],
+  ["Gothic","A style of cathedral with pointed arches, tall towers, and large stained-glass windows."],
+  ["Liturgical drama","Short plays acting out Bible stories, performed as part of church services."],
+  ["Gregorian chant","Religious songs sung in Latin by monks, with one melody and no harmony."],
+  ["Monophony","Music with only one melody line."],
+  ["Polyphony","Music with several melodies at once."],
+  ["Troubadour","A traveling poet-musician who sang secular songs about love and adventure."],
+  ["Neumes","Early symbols that showed whether a melody went up or down."],
+  ["Clef","A symbol at the start of a staff that tells which notes the lines and spaces stand for."]
+];
+
+const COMMONS = "https://commons.wikimedia.org/wiki/Special:FilePath/";
+
+/* Each riddle: [question, correct answer, [3 wrong answers], [card, paragraph] where the answer is] */
+const STALLS = [
+{
+  id:"crier", n:1, letter:"C", color:"#2B5F8A", dark:"#1D4364", icon:"📣",
+  title:"The Town Crier",
+  desc:"Hear ye! What were the Middle Ages, and who lived in them?",
+  cards:[
+    {h:"What were the Middle Ages?", p:[
+      "The Middle Ages, also called the Medieval period, lasted in Europe from about 500 to 1400. The period began after the Western Roman Empire fell.",
+      "During this time the Catholic Church was the most powerful force in most people’s lives. Churches and monasteries were centers of learning, and many artists, writers, and musicians worked for the Church.",
+      "Kings, nobles, and knights lived in castles, while most people farmed the land."
+    ]},
+    {h:"Faith and everyday life", p:[
+      "Because faith was so central, much medieval art was made to teach religious stories and honor God.",
+      "Over time, new forms of art also grew up in royal courts, towns, and village celebrations. At every stall of the fair, look for both: art made for the Church, and art made for everyday life."
+    ], imgs:[{file:"Les Très Riches Heures du duc de Berry avril.jpg", alt:"Painted calendar page showing young nobles in long colorful robes in a spring garden, with a castle and a lake behind them and a half-circle of stars and zodiac signs on top", cap:"Visual art connection: the April page from the Très Riches Heures du duc de Berry, a prayer book painted by the Limbourg brothers for a French duke (about 1412–1416, Musée Condé, Chantilly). Its calendar pages show everyday life. Here a young noble couple exchange rings in a spring garden, with a castle behind them. Click to enlarge."}]}
+  ],
+  acts:[
+    {type:"match", title:"Try it: who did what?", max:4,
+      intro:"Choose the best description for each group.",
+      options:["The most powerful force in most people’s lives","Centers of learning","Lived in castles","Farmed the land"],
+      items:[
+        ["The Catholic Church","The most powerful force in most people’s lives",[0,1]],
+        ["Churches and monasteries","Centers of learning",[0,1]],
+        ["Kings, nobles, and knights","Lived in castles",[0,2]],
+        ["Most people","Farmed the land",[0,2]]
+      ]},
+    {type:"mc", title:"Try it: look closely at the April page", max:1,
+      intro:"Look at the April page in the last card. Click it to see it bigger.",
+      q:"What does this calendar page show?",
+      o:["Nobles in fine clothes in a spring garden, with a castle behind them","A Bible story told in stained glass","Monks copying a book by candlelight","Knights fighting a battle"], a:0, ref:[1,1],
+      after:"This page comes from a prayer book, but its calendar shows everyday life at a royal court. Art could serve faith and daily life at the same time."}
+  ],
+  bank:[
+    ["About when were the Middle Ages in Europe?","From about 500 to 1400",["From about 1600 to 1750","From about 800 to 146 BCE","From about 1750 to 1820"],[0,0]],
+    ["What event began the Middle Ages?","The fall of the Western Roman Empire",["The building of Notre-Dame","The Black Death","The invention of the musical staff"],[0,0]],
+    ["Another name for the Middle Ages is…","the Medieval period",["the Baroque period","the Classical period","the Romantic period"],[0,0]],
+    ["What was the most powerful force in most people’s lives?","The Catholic Church",["The king’s army","Traveling troubadours","The town market"],[0,1]],
+    ["What were churches and monasteries in the Middle Ages?","Centers of learning",["Places to sell goods","Theaters for comedies","Castles for knights"],[0,1]],
+    ["How did most people in the Middle Ages make a living?","They farmed the land",["They lived in castles","They worked in monasteries","They acted in plays"],[0,2]],
+    ["Why was so much medieval art made?","To teach religious stories and honor God",["To advertise goods at the market","To show off new inventions","To copy ancient Roman statues"],[1,0]],
+    ["Besides the Church, where did new forms of art grow up?","In royal courts, towns, and village celebrations",["Only in monasteries","In ancient Greek temples","In modern concert halls"],[1,1]]
+  ]
+},
+{
+  id:"art", n:2, letter:"A", color:"#A3302A", dark:"#7A211C", icon:"🎨",
+  title:"The Painter’s and Glassmaker’s Stall",
+  desc:"Gold, bright colors, and windows that tell stories in light.",
+  cards:[
+    {h:"Illuminated manuscripts", p:[
+      "Most medieval art was religious. Monks created illuminated manuscripts, handwritten books decorated with bright colors and real gold.",
+      "Medieval painters cared more about meaning than realism. Figures often look flat, important people are drawn larger, and gold backgrounds stand for heaven."
+    ], imgs:[{file:"KellsFol034rChiRhoMonogram.jpg", alt:"Manuscript page almost completely filled by huge swirling decorated letters, packed with knots, spirals, and tiny figures", cap:"The Chi Rho page from the Book of Kells, an illuminated manuscript made by monks around the year 800 (Trinity College Dublin). The giant letters begin the name of Christ in Greek, surrounded by swirling patterns."}]},
+    {h:"Cathedrals", p:[
+      "The greatest works of the period were cathedrals. Early Romanesque churches had thick walls and rounded arches.",
+      "Later Gothic cathedrals, like Notre-Dame in Paris, had pointed arches, tall towers, and huge stained-glass windows that told Bible stories in colored light.",
+      "Many people could not read, so these windows worked like picture books."
+    ], imgs:[
+      {file:"Cathédrale Notre-Dame de Paris, 20 March 2014.jpg", alt:"Stone front of Notre-Dame cathedral with three tall pointed doorways, a round window in the middle, and two square towers", cap:"Notre-Dame de Paris, a Gothic cathedral begun in 1163. Look for the pointed arches over the doors and the two tall towers."},
+      {file:"North rose window of Notre-Dame de Paris, Aug 2010.jpg", alt:"Huge round stained-glass window glowing in deep blues and reds, divided into many small sections", cap:"The north rose window of Notre-Dame (about 1250). Each small section of colored glass shows a figure from the Bible."}
+    ]}
+  ],
+  acts:[
+    {type:"match", title:"Try it: Romanesque or Gothic?", max:6,
+      intro:"Decide whether each feature belongs to Romanesque churches or Gothic cathedrals.",
+      options:["Romanesque","Gothic"],
+      items:[
+        ["Thick walls","Romanesque",[1,0]],
+        ["Rounded arches","Romanesque",[1,0]],
+        ["Pointed arches","Gothic",[1,1]],
+        ["Tall towers","Gothic",[1,1]],
+        ["Huge stained-glass windows","Gothic",[1,1]],
+        ["Notre-Dame in Paris","Gothic",[1,1]]
+      ]},
+    {type:"match", title:"Try it: read a medieval picture", max:4,
+      intro:"Medieval artists cared about meaning. Match each feature to what it means.",
+      options:["It stands for heaven","It shows who matters most","Meaning mattered more than looking real","It told Bible stories to people who could not read"],
+      items:[
+        ["A gold background","It stands for heaven",[0,1]],
+        ["One person drawn much larger than the others","It shows who matters most",[0,1]],
+        ["Figures that look flat","Meaning mattered more than looking real",[0,1]],
+        ["A stained-glass window","It told Bible stories to people who could not read",[1,2]]
+      ]}
+  ],
+  optional:{title:"Watch (optional): Medieval Culture", yt:"tKws5BNmJg4",
+    note:"Want more? This video was part of your teacher’s lesson page. Watching it is optional and does not count toward the stall."},
+  bank:[
+    ["What is an illuminated manuscript?","A handwritten book decorated with bright colors and gold",["A stained-glass window","A printed newspaper","A book of maps"],[0,0]],
+    ["Who created most illuminated manuscripts?","Monks",["Knights","Troubadours","Farmers"],[0,0]],
+    ["Besides bright colors, what decorated illuminated manuscripts?","Real gold",["Silver coins","Glass beads","Paper cutouts"],[0,0]],
+    ["In medieval paintings, what do gold backgrounds stand for?","Heaven",["Money","The sun","A king’s palace"],[0,1]],
+    ["Why are some people drawn larger in medieval paintings?","They are more important",["They are closer to the viewer","They were taller in real life","The painter made a mistake"],[0,1]],
+    ["Which features belong to Romanesque churches?","Thick walls and rounded arches",["Pointed arches and tall towers","Huge stained-glass windows","Glass walls and steel beams"],[1,0]],
+    ["Which cathedral in Paris is a famous example of the Gothic style?","Notre-Dame",["The Parthenon","The Colosseum","The Sistine Chapel"],[1,1]],
+    ["Why did stained-glass windows work like picture books?","Many people could not read, so the windows told Bible stories in pictures",["They had words printed on the glass","They were only for children","They showed maps of the town"],[1,2]]
+  ]
+},
+{
+  id:"theater", n:3, letter:"R", color:"#6B3F8F", dark:"#4C2B67", icon:"🎭",
+  title:"The Pageant Wagon",
+  desc:"How theater was reborn in the Church, then rolled into the town square.",
+  cards:[
+    {h:"Theater is reborn", p:[
+      "After the fall of Rome, organized theater almost disappeared from Europe. It was reborn in an unexpected place: the Church.",
+      "Short sung scenes acting out Bible stories, called liturgical drama, became part of church services."
+    ]},
+    {h:"Two remarkable women", p:[
+      "Hrotsvitha was a German canoness, a woman living in a religious community, in the 900s. She is considered the first known playwright of the Middle Ages. She wrote plays in Latin based on ancient Roman comedies, but with Christian heroes.",
+      "Hildegard of Bingen was a German abbess in the 1100s. She wrote <em>Ordo Virtutum</em> (“Play of the Virtues”), a musical play about good and evil fighting over a human soul."
+    ], imgs:[
+      {file:"Hrotsvitha print by Albrecht Dürer.jpg", alt:"Black-and-white woodcut of a nun kneeling and handing a book to a crowned emperor on a throne", cap:"Hrotsvitha presents her book to Emperor Otto I, in a woodcut by Albrecht Dürer printed in 1501, about 500 years after she lived."},
+      {file:"Hildegard von Bingen.jpg", alt:"Medieval painting of a nun seated in a small building, with flames coming down onto her head, writing on a tablet while a monk looks in", cap:"Hildegard of Bingen receiving a vision, from a copy of her book Scivias made in the 1100s. Her helper Volmar leans in to write it down."}
+    ]},
+    {h:"Theater moves outside", p:[
+      "Later, plays moved outside the church into town squares. Mystery plays told Bible stories, often performed on wagons that rolled from place to place.",
+      "Morality plays showed characters representing ideas like Good Deeds or Death."
+    ], imgs:[{file:"Coventry-mystery-pageant-thomas-sharp-david-gee-1825.jpg", alt:"Engraving of a crowd in a town street watching actors perform on top of a tall decorated wagon", cap:"An engraving from 1825 imagining a mystery play in Coventry, England. The two-story wagon is the stage, and the townspeople crowd around it."}]}
+  ],
+  acts:[
+    {type:"order", title:"Try it: build the timeline", max:4,
+      intro:"Use the arrows to put these events in order from earliest (top) to latest (bottom).",
+      items:["Rome falls, and organized theater almost disappears","Hrotsvitha writes her plays (900s)","Hildegard writes Ordo Virtutum (1100s)","Plays move outside into town squares"], refs:[[0,0],[1,0],[1,1],[2,0]]},
+    {type:"match", title:"Try it: who or what am I?", max:5,
+      intro:"Read each clue and choose the answer.",
+      options:["Hrotsvitha","Hildegard of Bingen","Liturgical drama","Mystery play","Morality play"],
+      items:[
+        ["I was a German canoness in the 900s and the first known playwright of the Middle Ages.","Hrotsvitha",[1,0]],
+        ["I was a German abbess who wrote a musical play about good and evil fighting over a soul.","Hildegard of Bingen",[1,1]],
+        ["I am a short sung scene from the Bible, performed during a church service.","Liturgical drama",[0,1]],
+        ["I tell a Bible story on a wagon that rolls from place to place.","Mystery play",[2,0]],
+        ["My characters stand for ideas like Good Deeds or Death.","Morality play",[2,1]]
+      ]}
+  ],
+  optional:{title:"Watch (optional): Hrotsvitha, Hildegard, and the Nun who Resurrected Theater", yt:"XdvIsJF9d9s",
+    note:"Want more? This video was part of your teacher’s lesson page. Watching it is optional and does not count toward the stall."},
+  bank:[
+    ["After the fall of Rome, where was theater reborn?","In the Church",["In the royal palace","In the Roman Colosseum","In the town market"],[0,0]],
+    ["What is liturgical drama?","Short sung scenes acting out Bible stories in church services",["Comedies performed in Roman theaters","Dances performed at weddings","Songs about knights and adventure"],[0,1]],
+    ["Who is considered the first known playwright of the Middle Ages?","Hrotsvitha",["Hildegard of Bingen","Guido of Arezzo","A troubadour"],[1,0]],
+    ["Hrotsvitha’s plays were based on…","ancient Roman comedies, but with Christian heroes",["Greek tragedies about kings","stories from the Black Death","songs by traveling troubadours"],[1,0]],
+    ["In what language did Hrotsvitha write her plays?","Latin",["English","French","Greek"],[1,0]],
+    ["What play did Hildegard of Bingen write?","Ordo Virtutum (“Play of the Virtues”)",["Danse Macabre","Romeo and Juliet","The Play of the Knights"],[1,1]],
+    ["What is Ordo Virtutum about?","Good and evil fighting over a human soul",["A knight who rescues a princess","A farmer who becomes king","Monks building a cathedral"],[1,1]],
+    ["Where were mystery plays often performed?","On wagons that rolled from place to place",["Only inside monasteries","In castle towers","On boats in the river"],[2,0]],
+    ["In a morality play, the characters represent…","ideas like Good Deeds or Death",["real kings and queens","animals from fables","famous knights"],[2,1]]
+  ]
+},
+{
+  id:"dance", n:4, letter:"O", color:"#2E7D4F", dark:"#1F5A37", icon:"💃",
+  title:"The Dancing Green",
+  desc:"Circle dances, lively tunes, and the famous Dance of Death.",
+  cards:[
+    {h:"Dancing at festivals and weddings", p:[
+      "Dance was an important part of medieval celebrations, festivals, and weddings.",
+      "Common people danced the carole, a circle or chain dance where dancers held hands and sang as they moved.",
+      "Nobles danced at court, and lively dances like the estampie were played by traveling musicians."
+    ], imgs:[{file:"The Carolle in the Garden - Roman de la Rose (c.1490-1500), f.14v - BL Harley MS 4425 (cropped).jpg", alt:"Painted manuscript scene of elegantly dressed couples holding hands in a chain dance inside a walled garden", cap:"Visual art connection: “The Carole in the Garden,” from a copy of the Roman de la Rose, a famous medieval poem, painted around 1490–1500 (British Library). The dancers hold hands in a chain."}]},
+    {h:"The Church and the Dance of Death", p:[
+      "The Church sometimes disapproved of dancing, especially near holy places, but people kept dancing anyway.",
+      "After the Black Death swept through Europe in the 1300s, artists created images of the Danse Macabre, the “Dance of Death.” These pictures reminded people that death comes to everyone, rich or poor."
+    ], imgs:[{file:"Danse macabre by Michael Wolgemut.png", alt:"Old woodcut of four skeletons dancing beside an open grave while another skeleton plays a pipe", cap:"Visual art connection: a Dance of Death woodcut by Michael Wolgemut, from the Nuremberg Chronicle (1493). Skeletons dance and play music."}]}
+  ],
+  acts:[
+    {type:"match", title:"Try it: name that dance", max:4,
+      intro:"Read each description and choose the dance.",
+      options:["Carole","Estampie","Court dance","Danse Macabre"],
+      items:[
+        ["Common people hold hands in a circle or chain and sing as they move.","Carole",[0,1]],
+        ["A lively dance tune played by traveling musicians.","Estampie",[0,2]],
+        ["Nobles dance together in the great hall of a castle.","Court dance",[0,2]],
+        ["Pictures of skeletons dancing, made after the Black Death.","Danse Macabre",[1,1]]
+      ]},
+    {type:"mc", title:"Try it: look closely at the Dance of Death", max:1,
+      intro:"Look at the woodcut in the last card.",
+      q:"What message did Dance of Death pictures send?",
+      o:["Death comes to everyone, rich or poor","Only kings are allowed to dance","Dancing keeps you healthy","Skeletons make the best musicians"], a:0, ref:[1,1],
+      after:"These pictures spread after the Black Death, a terrible sickness that swept through Europe in the 1300s."}
+  ],
+  optional:{title:"Watch (optional): Dance in Medieval Times", yt:"jheQ9x7s_ew", start:1285,
+    note:"Want more? This video was part of your teacher’s lesson page. It starts partway through, at the medieval section. Watching it is optional and does not count toward the stall."},
+  bank:[
+    ["At what events was dance an important part of medieval life?","Celebrations, festivals, and weddings",["Only church services","Only battles","Only school lessons"],[0,0]],
+    ["What is a carole?","A circle or chain dance where dancers hold hands and sing",["A dance for one knight on horseback","A slow dance only for kings","A play about good and evil"],[0,1]],
+    ["Who danced the carole?","Common people",["Only monks","Only kings and queens","Only professional dancers"],[0,1]],
+    ["Who played lively dances like the estampie?","Traveling musicians",["Monks in the monastery","The town crier","Church choirs"],[0,2]],
+    ["How did the Church sometimes feel about dancing?","It disapproved, especially near holy places",["It required everyone to dance","It made dancing part of every service","It only allowed dancing on wagons"],[1,0]],
+    ["What event led artists to create Dance of Death pictures?","The Black Death in the 1300s",["The fall of Rome","The building of Notre-Dame","The invention of the staff"],[1,1]],
+    ["What does “Danse Macabre” mean?","Dance of Death",["Dance of the Knights","Dance of Spring","Dance of the Court"],[1,1]],
+    ["Dance of Death pictures reminded people that…","death comes to everyone, rich or poor",["only nobles may dance","dancing is a sin","music can cure sickness"],[1,1]]
+  ]
+},
+{
+  id:"music", n:5, letter:"L", color:"#B86E0A", dark:"#82500A", icon:"🎶",
+  title:"The Minstrels’ Corner",
+  desc:"Chant from the monastery, a second melody, and the troubadours’ songs.",
+  cards:[
+    {h:"Gregorian chant", p:[
+      "The most important music of the Middle Ages was Gregorian chant. It was sung by monks in Latin as part of church services.",
+      "Chant is monophonic, which means everyone sings the same single melody together, with no harmony.",
+      "Hildegard of Bingen also composed beautiful chants that are still sung today."
+    ]},
+    {h:"A second melody", p:[
+      "Over time, composers at Notre-Dame in Paris began adding a second melody on top of the chant. This was one of the first steps toward polyphony, music with several melodies at once, which became very important in the Renaissance."
+    ]},
+    {h:"Troubadours on the road", p:[
+      "Outside the church, troubadours traveled and performed secular songs about love, knights, and adventure. <strong>Secular</strong> means not religious: these songs were made for everyday life, not for church services."
+    ], imgs:[
+      {file:"Cantigas de Santa María, Codex of the musicians, B-I-2 162R lute rebab.jpg", alt:"Medieval painting of two seated musicians facing each other, one playing a lute and one playing a bowed string instrument", cap:"Medieval musicians play a lute and a rebab (a bowed string instrument), from the Cantigas de Santa Maria, a song collection made for King Alfonso X of Castile in Spain (about 1280)."},
+      {file:"Codex Manesse Walther von der Vogelweide.jpg", alt:"Brightly painted manuscript page of a poet sitting on a rock with his chin in his hand, with a coat of arms above him", cap:"Walther von der Vogelweide, a German minnesinger (the German cousins of the troubadours), from the Codex Manesse, a book of love songs painted around 1300–1340."}
+    ]}
+  ],
+  acts:[
+    {type:"listen", lab:"poly", title:"Try it: one melody or more?", max:3,
+      intro:"Turn your sound on. In <strong>monophony</strong>, there is only one melody, even if many people sing it together. In <strong>polyphony</strong>, you hear two or more different melodies at the same time.",
+      demos:[["One melody: monks sing a chant together (monophony)","chant"],["Two melodies: a new melody on top of slow chant, like at Notre-Dame (polyphony)","organum"]],
+      mystIntro:"Play each mystery and decide: one melody, or more than one?",
+      choices:[["mono","One melody (monophony)"],["poly","More than one (polyphony)"]],
+      myst:[
+        {clip:"troubadour", ans:"mono", ref:[0,1], note:"One singer, one melody: monophony. Troubadour songs were monophonic too."},
+        {clip:"organum2", ans:"poly", ref:[1,0], note:"A slow low melody and a quicker high melody at the same time: polyphony."},
+        {clip:"choir", ans:"mono", ref:[0,1], note:"Many voices, but all singing the same single melody: monophony."}
+      ]},
+    {type:"match", title:"Try it: for the Church or for everyday life?", max:5,
+      intro:"Decide whether each piece of music was made for the Church or for everyday life.",
+      options:["Made for the Church","Made for everyday life"],
+      items:[
+        ["Gregorian chant sung by monks in Latin","Made for the Church",[0,0]],
+        ["Hildegard of Bingen’s chants","Made for the Church",[0,2]],
+        ["A second melody added on top of chant at Notre-Dame","Made for the Church",[1,0]],
+        ["A troubadour’s song about a knight’s adventure","Made for everyday life",[2,0]],
+        ["A love song performed for nobles at a royal court","Made for everyday life",[2,0]]
+      ]}
+  ],
+  optional:{title:"Watch (optional): A Brief Overview of Medieval Era Music", yt:"m1ev1y3BWL4",
+    note:"Want more? This video was part of your teacher’s lesson page. Watching it is optional and does not count toward the stall."},
+  bank:[
+    ["Who sang Gregorian chant, and in what language?","Monks, in Latin",["Troubadours, in French","Knights, in German","Farmers, in English"],[0,0]],
+    ["What does monophonic mean?","Everyone sings the same single melody, with no harmony",["Several melodies at once","Music played only on instruments","Music with a fast dance beat"],[0,1]],
+    ["Does Gregorian chant have harmony?","No, it has one melody and no harmony",["Yes, four-part harmony","Yes, but only on holidays","Only when played on the organ"],[0,1]],
+    ["Who composed beautiful chants that are still sung today?","Hildegard of Bingen",["Hrotsvitha","Guido of Arezzo","The Limbourg brothers"],[0,2]],
+    ["What did composers at Notre-Dame in Paris begin to do?","Add a second melody on top of the chant",["Remove the words from chant","Write the first operas","Invent the violin"],[1,0]],
+    ["What is polyphony?","Music with several melodies at once",["Music with only one melody","Music with no rhythm","Music for dancing in a circle"],[1,0]],
+    ["Polyphony became very important in which later period?","The Renaissance",["Ancient Rome","Ancient Greece","Prehistoric times"],[1,0]],
+    ["What did troubadours sing about?","Love, knights, and adventure",["Only Bible stories","Only the Latin Mass","Only farming"],[2,0]],
+    ["What does secular mean?","Not religious",["Very old","Sung in Latin","Written by monks"],[2,0]]
+  ]
+},
+{
+  id:"scribe", n:6, letter:"E", color:"#16798F", dark:"#0F5768", icon:"🪶",
+  title:"The Scribe’s Desk",
+  desc:"How medieval musicians learned to write music down.",
+  cards:[
+    {h:"Writing music down", p:[
+      "Medieval musicians also invented ways to write music down. Early symbols called neumes showed whether a melody went up or down.",
+      "Around the year 1000, a monk named Guido of Arezzo helped develop the lines of the musical staff."
+    ], imgs:[
+      {file:"Cod Sang 359 Alleluia.png", alt:"Old manuscript page with Latin words in brown ink and small curving marks written above the words", cap:"Neumes in the Cantatorium of St. Gall, a chant book from the early 900s (Abbey Library of St. Gall, Switzerland). The little marks above the Latin words remind singers whether the melody goes up or down. Notice: no staff lines yet!"},
+      {file:"Guidonian hand.jpg", alt:"Painted drawing of an open hand with note names written on the joints of the fingers", cap:"A “Guidonian hand” from a manuscript made in Mantua, Italy, in the late 1400s. Teachers pointed to spots on the hand to help singers remember the notes, a method named after Guido of Arezzo."}
+    ]},
+    {h:"Clefs began as letters", p:[
+      "Clefs began as letters, like F, C, and G, written on a line to show which note it was.",
+      "Over hundreds of years those letters changed shape into the clef symbols musicians read today. The treble clef is really a fancy letter G!"
+    ], html:`<div class="clefs" aria-label="Three clefs">
+      <div class="clef"><span class="g" aria-hidden="true">𝄞</span><b>Treble clef = G clef</b><span>It curls around the G line.</span></div>
+      <div class="clef"><span class="g" aria-hidden="true">𝄢</span><b>Bass clef = F clef</b><span>Its two dots sit around the F line.</span></div>
+      <div class="clef"><span class="g" aria-hidden="true">𝄡</span><b>Alto clef = C clef</b><span>Its middle points to C. Violas read it!</span></div></div>`}
+  ],
+  acts:[
+    {type:"listen", lab:"neume", title:"Try it: read the neumes", max:3,
+      intro:"Before staff lines, singers used neumes to remember which way the melody moved. Look at each mystery neume, play it, and decide which way the melody goes.",
+      demos:[],
+      mystIntro:"",
+      choices:[["up","It goes up"],["down","It goes down"],["updown","It goes up, then down"]],
+      myst:[
+        {clip:"nUp", ans:"up", ref:[0,0], draw:[0,2,3,5], note:"Each note is higher than the one before: the melody goes up."},
+        {clip:"nUpDown", ans:"updown", ref:[0,0], draw:[0,3,5,2,0], note:"It climbs to the top, then comes back down."},
+        {clip:"nDown", ans:"down", ref:[0,0], draw:[7,5,3,2], note:"Each note is lower than the one before: the melody goes down."}
+      ]},
+    {type:"match", title:"Try it: name the clef’s letter", max:4,
+      intro:"Clefs began as letters. Match each one to its letter, and finish with the inventor of the staff lines.",
+      options:["A fancy letter G","The letter F","The letter C","Guido of Arezzo"],
+      items:[
+        ["Treble clef","A fancy letter G",[1,1]],
+        ["Bass clef","The letter F",[1,0]],
+        ["Alto clef (the viola’s clef)","The letter C",[1,0]],
+        ["The monk who helped develop the lines of the staff","Guido of Arezzo",[0,1]]
+      ]}
+  ],
+  bank:[
+    ["What did neumes show?","Whether a melody went up or down",["Which instrument to play","How loud to sing","The name of the composer"],[0,0]],
+    ["Who helped develop the lines of the musical staff?","Guido of Arezzo",["Hildegard of Bingen","Hrotsvitha","A troubadour"],[0,1]],
+    ["About when did Guido of Arezzo help develop the staff?","Around the year 1000",["Around the year 500","Around the year 1600","Around the year 1900"],[0,1]],
+    ["Guido of Arezzo was a…","monk",["king","knight","troubadour"],[0,1]],
+    ["How did clefs begin?","As letters, like F, C, and G, written on a line",["As drawings of instruments","As numbers for counting beats","As pictures of birds"],[1,0]],
+    ["The treble clef is really a fancy letter…","G",["F","C","T"],[1,1]],
+    ["What does a clef tell musicians?","Which notes the lines and spaces stand for",["How fast to play","When to take a breath","Which singer goes first"],[1,0]]
+  ]
+}
+];
+
+/* ================= HELPERS ================= */
+const KEY = "mca-medieval-fair-v1";
+const teacher = /[?&]teacher=1/.test(location.search);
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function shuffle(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fmt(s){ s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+function words(el){ return ((el.innerText || el.textContent || "").trim().split(/\s+/).length) || 1; }
+function visible(el){ if(!el || !document.body.contains(el)) return false; const r = el.getBoundingClientRect(); return r.bottom > 40 && r.top < window.innerHeight - 20 && r.height > 0; }
+function go(el){ if(el) el.scrollIntoView({behavior: RM ? "auto" : "smooth", block: "center"}); }
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 3200); }
+function imgSrc(im){ return im.src || (COMMONS + encodeURIComponent(im.file.replace(/ /g, "_")) + "?width=900"); }
+function figs(list){
+  if(!list.length) return "";
+  return `<div class="figs">` + list.map(im => `<figure><button class="zoom" type="button" data-cap="${esc(im.cap)}" aria-label="Enlarge picture"><img src="${imgSrc(im)}" alt="${esc(im.alt)}" loading="lazy" onerror="this.closest('figure').hidden=true"></button><figcaption>${esc(im.cap)}</figcaption></figure>`).join("") + `</div>`;
+}
+function pid(st_, ref){ return `${st_.id}-${ref[0]}-${ref[1]}`; }
+function refsOf(lk){ return lk.refs || [lk.ref]; }
+function curLock(ls){ const a = ls.alock; if(a && a.seen < a.need) return a; const r = ls.race.lock; if(r && r.seen < r.need) return r; return null; }
+const LOCKMSG = "Not quite. Reread the highlighted part of the notes; you can try again when the timer finishes.";
+
+/* ================= STATE ================= */
+let st = load() || fresh();
+function fresh(){ return {name:"", started:null, finished:null, autoDl:false, stalls:{}}; }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); return s && s.stalls ? s : null; }catch(e){ return null; } }
+function save(){ if(teacher) return; try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+function L(id){
+  if(!st.stalls[id]) st.stalls[id] = {read:0, need:null, end:false, readDone:false, acts:{}, race:{misses:0, seen:{}, log:[], lock:null, done:false}};
+  return st.stalls[id];
+}
+function actsDone(s){ const ls = L(s.id); return s.acts.every((a, i) => ls.acts[i] && ls.acts[i].done); }
+function stallComplete(s){ return L(s.id).race.done; }
+function actMissed(s){ const ls = L(s.id); return s.acts.reduce((t, a, i) => t + (a.max - ((ls.acts[i] && ls.acts[i].first) || 0)), 0); }
+function stallGrade(s){ return Math.max(50, 100 - 10 * L(s.id).race.misses - 2 * actMissed(s)); }
+function overall(){ return Math.round(STALLS.reduce((t, s) => t + stallGrade(s), 0) / STALLS.length); }
+
+/* ================= THE FAIR ================= */
+function buildFair(){
+  const fair = $("#fair"); fair.innerHTML = "";
+  STALLS.forEach(s => {
+    const b = document.createElement("button");
+    b.className = "stall"; b.id = "stall-" + s.id;
+    b.style.setProperty("--sc", s.color);
+    b.innerHTML = `<span class="awning"></span><span class="scallop"></span>
+      <span class="sign">Stall ${s.n}</span>
+      <span class="seal" aria-hidden="true">?</span>
+      <span class="stall-icon" aria-hidden="true">${s.icon}</span>
+      <span class="stall-title">${esc(s.title)}</span>
+      <span class="stall-desc">${esc(s.desc)}</span>
+      <span class="steps"><i>Read</i><i>Try it</i><i>Riddles</i></span>
+      <span class="status"></span>`;
+    b.addEventListener("click", () => openStall(s));
+    fair.appendChild(b);
+  });
+}
+let fresher = null;
+function renderFair(){
+  STALLS.forEach((s, k) => {
+    const b = $("#stall-" + s.id), ls = L(s.id), complete = stallComplete(s);
+    b.classList.toggle("complete", complete);
+    b.classList.toggle("fresh", complete && fresher === s.id);
+    let status = "Not visited yet";
+    if(complete) status = "Stamped ✓";
+    else if(!ls.readDone) status = ls.read > 0 ? "Reading" : "Not visited yet";
+    else if(ls.alock) status = "Rereading the notes";
+    else if(!actsDone(s)) status = `Activities: ${s.acts.filter((a, i) => ls.acts[i] && ls.acts[i].done).length} of ${s.acts.length}`;
+    else status = ls.race.lock ? "Rereading before the riddles" : "Ready for the riddles";
+    $(".status", b).textContent = status;
+    $(".seal", b).textContent = complete ? s.letter : "?";
+    const pips = $$(".steps i", b);
+    pips[0].classList.toggle("on", ls.readDone); pips[1].classList.toggle("on", actsDone(s)); pips[2].classList.toggle("on", complete);
+    b.setAttribute("aria-label", `Stall ${s.n}: ${s.title}. ${status}.`);
+    const slot = $(`.code i[data-slot="${k}"]`);
+    slot.textContent = complete ? s.letter : "?"; slot.classList.toggle("on", complete);
+  });
+  const n = STALLS.filter(stallComplete).length;
+  $("#stallsDone").textContent = `${n}/${STALLS.length}`;
+  $("#resultsBtn").hidden = !st.finished;
+  $("#saBtn").hidden = !(STALLS.every(stallComplete) && !st.finished);
+  $("#fairgoerLine").textContent = st.name ? `Fairgoer: ${st.name}${teacher ? " (teacher preview: timers off, nothing is saved)" : ""}` : "";
+}
+function renderWords(){ $("#words").innerHTML = WORDS.map(([w, d]) => `<dt>${esc(w)}</dt><dd>${esc(d)}</dd>`).join(""); }
+
+/* ================= STALL ================= */
+let cur = null, R = null, raceTimer = null;
+function openStall(s){
+  cur = s; R = null;
+  const dlg = $("#stallDlg");
+  dlg.style.setProperty("--lc", s.dark);
+  $("#stallTitle").textContent = `Stall ${s.n}: ${s.title}`;
+  $("#stallBody").innerHTML = `<section id="readSec"></section><section id="actSec"></section><section id="raceSec"></section>`;
+  renderRead(); renderActs(); renderRace(); updatePill();
+  if(!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  const lk = curLock(L(s.id));
+  if(lk) setTimeout(() => go(document.getElementById(refsOf(lk)[0])), 250);
+}
+function closeStall(){ clearInterval(raceTimer); R = null; stopSound(); const d = $("#stallDlg"); if(d.open) d.close(); }
+
+function renderRead(){
+  const s = cur, ls = L(s.id), sec = $("#readSec");
+  sec.innerHTML = `<h3>Read</h3>` + s.cards.map((c, ci) => `<div class="card"><h4>${esc(c.h)}</h4>` +
+      c.p.map((x, pi) => `<p id="${s.id}-${ci}-${pi}">${x}</p>`).join("") +
+      (c.html || "") + figs(c.imgs || []) + `</div>`).join("") +
+      `<div class="endmark" id="endmark" aria-hidden="true" style="height:2px"></div><div class="readbar" id="readbar"></div>`;
+  if(ls.need === null) ls.need = teacher ? 0 : Math.min(150, Math.max(40, Math.round(words(sec) / 200 * 60 * 0.6)));
+  if(teacher){ ls.need = 0; ls.end = true; }
+  [ls.race.lock, ls.alock].forEach(lk => { if(lk) refsOf(lk).forEach(id => { const el = document.getElementById(id); if(el) el.classList.add("missed"); }); });
+  renderReadbar();
+}
+function renderReadbar(){
+  const ls = L(cur.id), bar = $("#readbar"); if(!bar) return;
+  if(ls.readDone){ bar.innerHTML = `<p>✓ Reading done. The activities are open below, and you can come back to these notes any time.</p>`; return; }
+  bar.innerHTML = `<div><p><strong>Read every card before the activities.</strong></p>
+      <p class="small" style="color:#DDE8DC" id="readInfo"></p>
+      <div class="meter"><span id="readMeter"></span></div></div>
+    <button class="btn" id="readDoneBtn" disabled>I’m done reading</button>`;
+  $("#readDoneBtn").onclick = () => {
+    if(!(ls.read >= ls.need && ls.end)) return;
+    ls.readDone = true; save(); renderReadbar(); renderActs(); renderRace(); renderFair();
+    setTimeout(() => $("#actSec h3").scrollIntoView({behavior: RM ? "auto" : "smooth", block: "start"}), 60);
+  };
+  updateReadbar();
+}
+function updateReadbar(){
+  if(!cur) return; const ls = L(cur.id), info = $("#readInfo"); if(!info || ls.readDone) return;
+  info.textContent = `${ls.read >= ls.need ? "✓ Reading time done" : `Reading time: ${fmt(ls.read)} of ${fmt(ls.need)}`} · ${ls.end ? "✓ Reached the end of the notes" : "Scroll to the end of the notes"}`;
+  $("#readMeter").style.width = Math.min(100, ls.need ? ls.read / ls.need * 100 : 100) + "%";
+  $("#readDoneBtn").disabled = !(ls.read >= ls.need && ls.end);
+}
+
+/* ================= ACTIVITIES ================= */
+function renderActs(){
+  const s = cur, ls = L(s.id), sec = $("#actSec");
+  sec.innerHTML = `<h3>Activities (finish all of them)</h3>`;
+  if(!ls.readDone){ sec.insertAdjacentHTML("beforeend", `<div class="locked">🔒 Finish reading the cards above to open the activities.</div>`); return; }
+  s.acts.forEach((a, i) => sec.appendChild(renderActivity(s, a, i)));
+  if(s.optional) sec.appendChild(renderOptional(s.optional));
+  applyLock();
+}
+function startActLock(s, i, refs, label){
+  const ls = L(s.id), ids = [...new Set(refs.map(r => pid(s, r)))];
+  const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+  const need = teacher ? 0 : Math.min(40, Math.max(10, els.reduce((t, el) => t + rereadNeed(el), 0)));
+  ls.alock = {refs: ids, need, seen: 0, act: i};
+  (ls.alog || (ls.alog = [])).push({act: s.acts[i].title, item: label});
+  save(); renderFair();
+  els.forEach(el => el.classList.add("missed"));
+  applyLock(); updatePill();
+  setTimeout(() => { if(els[0]) go(els[0]); }, 1400);
+}
+function applyLock(){
+  if(!cur) return; const ls = L(cur.id), lk = ls.alock;
+  $$("#actSec .locknote").forEach(n => n.remove());
+  if(!lk) return;
+  $$("#actSec .chk").forEach(b => b.disabled = true);
+  const box = document.getElementById(`act-${cur.id}-${lk.act}`);
+  if(box){
+    const note = document.createElement("div"); note.className = "locknote";
+    note.innerHTML = `<span></span> <button class="btn alt">Show me the highlighted part</button>`;
+    $("button", note).onclick = () => go(document.getElementById(lk.refs[0]));
+    box.appendChild(note); updateLockNote();
+  }
+}
+function updateLockNote(){
+  if(!cur) return; const lk = L(cur.id).alock, n = $("#actSec .locknote span"); if(!lk || !n) return;
+  n.textContent = `📖 Reread the highlighted part of the notes. You can try again in ${fmt(lk.need - lk.seen)}.`;
+}
+function unlockAct(){
+  const ls = L(cur.id), lk = ls.alock; if(!lk) return;
+  const keep = ls.race.lock ? refsOf(ls.race.lock) : [];
+  lk.refs.forEach(id => { if(!keep.includes(id)){ const el = document.getElementById(id); if(el) el.classList.remove("missed"); } });
+  ls.alock = null; save(); renderFair(); updatePill(); refreshActs();
+  const box = document.getElementById(`act-${cur.id}-${lk.act}`);
+  if(box) setTimeout(() => box.scrollIntoView({behavior: RM ? "auto" : "smooth", block: "start"}), 80);
+  toast("Timer done. Try the activity again!");
+}
+function refreshActs(){ const d = $("#stallDlg"), y = d.scrollTop; renderActs(); renderRace(); d.scrollTop = y; }
+function shell(s, a, i){
+  const x = L(s.id).acts[i], done = x && x.done;
+  const box = document.createElement("section"); box.className = "act" + (done ? " done" : ""); box.id = `act-${s.id}-${i}`;
+  box.innerHTML = `<div class="act-head"><h4>${esc(a.title)}</h4><span class="badge">${done ? "Done" : "To do"}</span></div>${a.intro ? `<p>${a.type === "listen" ? a.intro : esc(a.intro)}</p>` : ""}`;
+  return box;
+}
+function aState(s, i){ const ls = L(s.id); return ls.acts[i] || (ls.acts[i] = {}); }
+function finishAct(s, i){ aState(s, i).done = true; save(); renderFair(); setTimeout(refreshActs, 1300); }
+function renderActivity(s, a, i){
+  const box = shell(s, a, i), done = !!aState(s, i).done;
+  ({match: buildMatch, order: buildOrder, mc: buildMC, listen: buildListen})[a.type](box, s, a, i, done);
+  return box;
+}
+function renderOptional(o){
+  const box = document.createElement("section"); box.className = "act optional";
+  const start = o.start ? `&start=${o.start}` : "", startW = o.start ? `&t=${o.start}s` : "";
+  box.innerHTML = `<div class="act-head"><h4>${esc(o.title)}</h4><span class="badge">Optional</span></div><p>${esc(o.note)}</p>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${o.yt}?rel=0${start}" title="${esc(o.title)}" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+    <p class="small">Video not loading? <a href="https://www.youtube.com/watch?v=${o.yt}${startW}" target="_blank" rel="noopener">Open it on YouTube</a>.</p>`;
+  return box;
+}
+
+/* --- matching --- */
+function buildMatch(box, s, a, i, done){
+  const order = done ? a.items : (a._order || (a._order = shuffle(a.items)));
+  a._sel = a._sel || {}; a._mk = a._mk || {};
+  const wrap = document.createElement("div");
+  order.forEach((it, k) => {
+    const ans = a.options.indexOf(it[1]), mk = a._mk[it[0]];
+    const r = document.createElement("div"); r.className = "row" + (done || mk === true ? " ok" : mk === false ? " bad" : ""); r.dataset.ans = ans; r.dataset.k = a.items.indexOf(it);
+    const id = `m-${s.id}-${i}-${k}`, sel = done ? String(ans) : (a._sel[it[0]] || "");
+    r.innerHTML = `<label for="${id}">${esc(it[0])}</label><select class="chk" id="${id}" ${done ? "disabled" : ""}><option value="">Choose…</option>${a.options.map((o, n) => `<option value="${n}" ${sel === String(n) ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+    $("select", r).onchange = e => { a._sel[it[0]] = e.target.value; delete a._mk[it[0]]; r.className = "row"; };
+    wrap.appendChild(r);
+  });
+  box.appendChild(wrap);
+  if(done){ box.insertAdjacentHTML("beforeend", `<div class="feedback good">All matched!</div>`); return; }
+  const btn = Object.assign(document.createElement("button"), {className: "btn chk", textContent: "Check answers"});
+  const fb = Object.assign(document.createElement("div"), {className: "feedback"});
+  btn.onclick = () => {
+    const rows = $$(".row", wrap);
+    if(rows.some(r => $("select", r).value === "")){ fb.className = "feedback bad"; fb.textContent = "Choose an answer for every row first."; return; }
+    const wrong = [];
+    rows.forEach(r => { const it = a.items[+r.dataset.k], ok = $("select", r).value === r.dataset.ans; a._mk[it[0]] = ok; r.className = "row " + (ok ? "ok" : "bad"); if(!ok) wrong.push(it); });
+    const right = rows.length - wrong.length;
+    const x = aState(s, i); if(x.first === undefined){ x.first = right; save(); }
+    if(!wrong.length){ fb.className = "feedback good"; fb.textContent = "All correct!"; btn.disabled = true; rows.forEach(r => $("select", r).disabled = true); finishAct(s, i); }
+    else { fb.className = "feedback bad"; fb.textContent = `${right} of ${rows.length} correct. ${LOCKMSG}`; startActLock(s, i, wrong.map(it => it[2]), wrong.map(it => it[0]).join("; ")); }
+  };
+  box.append(btn, fb);
+}
+
+/* --- ordering --- */
+function buildOrder(box, s, a, i, done){
+  if(!a._cur) a._cur = (function(){ let x; do { x = shuffle(a.items); } while(x.join() === a.items.join()); return x; })();
+  const list = done ? a.items : a._cur;
+  const ol = document.createElement("ol"); ol.className = "order-list";
+  const draw = (marks) => {
+    a._om = marks || null;
+    ol.innerHTML = "";
+    list.forEach((t, k) => {
+      const li = document.createElement("li");
+      if(done) li.className = "ok"; else if(marks) li.className = marks[k] ? "ok" : "bad";
+      li.innerHTML = `<span>${k + 1}. ${esc(t)}</span>`;
+      if(!done){
+        const up = Object.assign(document.createElement("button"), {className: "mv chk", textContent: "↑", disabled: k === 0});
+        const dn = Object.assign(document.createElement("button"), {className: "mv chk", textContent: "↓", disabled: k === list.length - 1});
+        up.setAttribute("aria-label", `Move ${t} up`); dn.setAttribute("aria-label", `Move ${t} down`);
+        up.onclick = () => { [list[k - 1], list[k]] = [list[k], list[k - 1]]; draw(); ol.children[k - 1].querySelector(".mv").focus(); };
+        dn.onclick = () => { [list[k + 1], list[k]] = [list[k], list[k + 1]]; draw(); const b = ol.children[k + 1].querySelectorAll(".mv"); b[b.length - 1].focus(); };
+        li.append(up, dn);
+      }
+      ol.appendChild(li);
+    });
+  };
+  draw(done ? null : a._om); box.appendChild(ol);
+  if(done){ box.insertAdjacentHTML("beforeend", `<div class="feedback good">In order!</div>`); return; }
+  const btn = Object.assign(document.createElement("button"), {className: "btn chk", textContent: "Check the order"});
+  const fb = Object.assign(document.createElement("div"), {className: "feedback"});
+  btn.onclick = () => {
+    const marks = list.map((t, k) => t === a.items[k]); const right = marks.filter(Boolean).length;
+    const x = aState(s, i); if(x.first === undefined){ x.first = right; save(); }
+    draw(marks);
+    if(right === list.length){ fb.className = "feedback good"; fb.textContent = "Perfect order!"; btn.disabled = true; $$(".mv", ol).forEach(b => b.disabled = true); finishAct(s, i); }
+    else {
+      const wrong = list.filter((t, k) => !marks[k]);
+      fb.className = "feedback bad"; fb.textContent = `${right} of ${list.length} in the right place. ${LOCKMSG}`;
+      startActLock(s, i, wrong.map(t => a.refs[a.items.indexOf(t)]), wrong.join("; "));
+    }
+  };
+  box.append(btn, fb);
+}
+
+/* --- multiple choice --- */
+function buildMC(box, s, a, i, done){
+  box.insertAdjacentHTML("beforeend", `<p><strong>${esc(a.q)}</strong></p>`);
+  const opts = document.createElement("div"); opts.className = "opts";
+  const fb = Object.assign(document.createElement("div"), {className: "feedback"});
+  const order = a._o || (a._o = shuffle(a.o.map((t, k) => ({t, k}))));
+  a._bad = a._bad || [];
+  order.forEach(({t, k}) => {
+    const b = Object.assign(document.createElement("button"), {className: "opt chk", textContent: t});
+    if(done){ b.disabled = true; if(k === a.a) b.classList.add("ok"); }
+    else if(a._bad.includes(k)){ b.classList.add("bad"); b.classList.remove("chk"); b.disabled = true; }
+    b.onclick = () => {
+      const x = aState(s, i); if(x.first === undefined){ x.first = k === a.a ? 1 : 0; save(); }
+      if(k === a.a){ b.classList.add("ok"); $$(".opt", opts).forEach(y => y.disabled = true); fb.className = "feedback good"; fb.textContent = "Yes! " + (a.after || ""); finishAct(s, i); }
+      else { a._bad.push(k); b.classList.add("bad"); b.classList.remove("chk"); b.disabled = true; fb.className = "feedback bad"; fb.textContent = LOCKMSG; startActLock(s, i, [a.ref], a.q + " (chose: " + t + ")"); }
+    };
+    opts.appendChild(b);
+  });
+  box.append(opts, fb);
+  if(done){ fb.className = "feedback good"; fb.textContent = a.after || "Done!"; }
+}
+
+/* ================= SOUND (voices made in the browser) ================= */
+let AC = null, MASTER = null, voices = [], soundEnd = null;
+function actx(){
+  if(!AC){
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+    MASTER = AC.createGain(); MASTER.gain.value = 0.7; MASTER.connect(comp).connect(AC.destination);
+  }
+  if(AC.state === "suspended") AC.resume();
+  return AC;
+}
+function stopSound(){ voices.forEach(n => { try{ n.stop(); }catch(e){} }); voices = []; clearTimeout(soundEnd); $$(".btn.playing").forEach(b => b.classList.remove("playing")); }
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+/* one sung note: sawtooth voices shaped into an "ah" vowel, with gentle vibrato */
+function sing(t, midi, dur, o){
+  const c = AC, out = c.createGain(), lp = c.createBiquadFilter(), f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter();
+  lp.type = "lowpass"; lp.frequency.value = o.bright || 2400; lp.Q.value = 0.5;
+  f1.type = "peaking"; f1.frequency.value = 700; f1.Q.value = 2.5; f1.gain.value = 10;
+  f2.type = "peaking"; f2.frequency.value = 1150; f2.Q.value = 3.5; f2.gain.value = 7;
+  lp.connect(f1); f1.connect(f2); f2.connect(out); out.connect(MASTER);
+  const v = o.vol || 0.1, at = Math.min(0.08, dur / 3), rl = Math.min(0.1, dur / 3);
+  out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(v, t + at);
+  out.gain.setValueAtTime(v, t + dur - rl); out.gain.linearRampToValueAtTime(0.0001, t + dur);
+  const vib = c.createOscillator(), vg = c.createGain(); vib.frequency.value = 5 + Math.random() * 0.6; vg.gain.value = o.vib === undefined ? 8 : o.vib; vib.connect(vg);
+  (o.voices || [0]).forEach(d => {
+    const x = c.createOscillator(); x.type = "sawtooth"; x.frequency.value = hz(midi); x.detune.value = d;
+    vg.connect(x.detune); x.connect(lp); x.start(t); x.stop(t + dur + 0.05); voices.push(x);
+  });
+  vib.start(t); vib.stop(t + dur + 0.05); voices.push(vib);
+}
+function line(t0, notes, beat, o){ let t = t0; notes.forEach(([m, b]) => { sing(t, m, b * beat, o); t += b * beat; }); return t; }
+const CHOIR = {voices:[-9, 0, 8], vol:0.07};
+const SOLO = {voices:[0], vol:0.13, bright:2800};
+const CLIPS = {
+  chant(t){ return line(t, [[62,1],[65,1],[64,1],[62,1],[60,1],[62,1],[64,1],[65,1],[67,1.5],[65,.5],[64,1],[62,2]], .42, CHOIR); },
+  organum(t){
+    line(t, [[50,6],[57,6],[50,6]], .42, {voices:[-6, 0, 6], vol:0.06, bright:1600});
+    return line(t, [[69,1],[67,.5],[65,.5],[64,1],[62,1],[64,.5],[65,.5],[69,1], [69,1],[71,.5],[72,.5],[71,1],[69,1],[67,.5],[64,.5],[64,1], [65,1],[64,.5],[62,.5],[64,1],[65,1],[64,1],[62,1]], .42, SOLO);
+  },
+  troubadour(t){ return line(t, [[67,.5],[69,.5],[71,1],[72,.5],[71,.5],[69,1],[67,.5],[69,.5],[71,.5],[69,.5],[67,1],[65,.5],[67,1.5]], .5, {voices:[0], vol:0.13, bright:3000, vib:6}); },
+  organum2(t){
+    line(t, [[50,4],[55,4],[50,4]], .45, {voices:[-6, 0, 6], vol:0.06, bright:1600});
+    return line(t, [[69,.5],[71,.5],[72,1],[69,1],[67,1], [71,.5],[72,.5],[74,1],[71,1],[67,1], [69,1],[67,.5],[65,.5],[64,1],[62,1]], .45, SOLO);
+  },
+  choir(t){ return line(t, [[57,1],[60,1],[62,1],[62,1],[64,1],[62,1],[60,1],[62,1],[64,1],[65,1],[64,1],[62,2]], .42, {voices:[-11,-4,3,10], vol:0.055}); },
+  nUp(t){ return line(t, [[62,1],[64,1],[65,1],[67,1.6]], .5, SOLO); },
+  nUpDown(t){ return line(t, [[62,1],[65,1],[67,1],[64,1],[62,1.6]], .5, SOLO); },
+  nDown(t){ return line(t, [[69,1],[67,1],[65,1],[64,1.6]], .5, SOLO); }
+};
+function play(name, btn){
+  const c = actx(); stopSound();
+  const t0 = c.currentTime + 0.06, end = CLIPS[name](t0);
+  if(btn){ btn.classList.add("playing"); soundEnd = setTimeout(() => btn.classList.remove("playing"), (end - c.currentTime) * 1000); }
+}
+function neumeSVG(steps){
+  const n = steps.length, gap = 150 / Math.max(1, n - 1);
+  const pts = steps.map((h, k) => [15 + k * gap, 66 - h * 7]);
+  let out = `<svg class="neume" viewBox="0 0 180 84" role="img" aria-label="A neume: ${steps.length} square notes">`;
+  pts.forEach((p, k) => { if(k) out += `<line x1="${pts[k - 1][0] + 6}" y1="${pts[k - 1][1] + 5}" x2="${p[0] + 6}" y2="${p[1] + 5}"/>`; });
+  pts.forEach(p => { out += `<rect x="${p[0]}" y="${p[1]}" width="12" height="10" rx="1"/>`; });
+  return out + `</svg>`;
+}
+
+/* --- listening lab (monophony/polyphony and neumes) --- */
+function buildListen(box, s, a, i, done){
+  const x = aState(s, i); x.solved = x.solved || []; x.tries = x.tries || {};
+  if(a.demos.length){
+    const p1 = document.createElement("div"); p1.className = "lab-part";
+    p1.innerHTML = `<p><strong>Part 1: Hear the difference.</strong></p>`;
+    const br = document.createElement("div"); br.className = "btnrow";
+    a.demos.forEach(([label, clip]) => { const b = Object.assign(document.createElement("button"), {className: "btn alt", textContent: "▶ " + label}); b.onclick = () => play(clip, b); br.appendChild(b); });
+    p1.appendChild(br); box.appendChild(p1);
+  }
+  const p2 = document.createElement("div"); p2.className = "lab-part";
+  p2.innerHTML = a.mystIntro ? `<p><strong>${a.demos.length ? "Part 2: " : ""}Mystery music.</strong> ${esc(a.mystIntro)}</p>` : "";
+  a.myst.forEach((m, k) => {
+    const solved = done || x.solved.includes(k);
+    const row = document.createElement("div"); row.className = "myst";
+    const left = document.createElement("div");
+    if(m.draw) left.innerHTML = neumeSVG(m.draw);
+    const play1 = Object.assign(document.createElement("button"), {className: "btn alt", textContent: `▶ Mystery ${k + 1}`});
+    play1.onclick = () => play(m.clip, play1);
+    left.appendChild(play1);
+    const br = document.createElement("div"); br.className = "btnrow";
+    const fb = Object.assign(document.createElement("div"), {className: "feedback"});
+    const btns = a.choices.map(([v, label]) => {
+      const b = Object.assign(document.createElement("button"), {className: "btn chk", textContent: label});
+      if(solved){ b.disabled = true; if(v === m.ans) b.classList.add("right"); }
+      b.onclick = () => {
+        if(x.tries[k] === undefined) x.tries[k] = v === m.ans ? 1 : 0;
+        if(v === m.ans){
+          if(!x.solved.includes(k)) x.solved.push(k);
+          btns.forEach(y => y.disabled = true); b.classList.add("right"); fb.className = "feedback good"; fb.textContent = "Yes! " + m.note;
+          save(); checkLab();
+        } else { save(); fb.className = "feedback bad"; fb.textContent = "Not quite. Reread the highlighted part, then listen again."; startActLock(s, i, [m.ref], `Mystery ${k + 1}`); }
+      };
+      br.appendChild(b); return b;
+    });
+    if(solved){ fb.className = "feedback good"; fb.textContent = m.note; }
+    row.append(left, br, fb); p2.appendChild(row);
+  });
+  box.appendChild(p2);
+  box.insertAdjacentHTML("beforeend", `<p class="small">No sound? The sounds are made by your browser, so check that your device isn’t muted. ${a.lab === "neume" ? "The pictures of the neumes also show the answer." : ""}</p>`);
+  function checkLab(){
+    if(x.done || x.solved.length < a.myst.length) return;
+    x.first = Object.values(x.tries).reduce((p, q) => p + q, 0);
+    finishAct(s, i);
+  }
+}
+
+/* ================= RIDDLES (timed) ================= */
+function coinsHTML(n, fresh_){ let h = `<div class="coins" aria-hidden="true">`; for(let k = 0; k < RACE_LEN; k++) h += `<i class="${k < n ? "on" : ""}${k === n - 1 && fresh_ ? " new" : ""}"></i>`; return h + `<span class="lbl">${n} of ${RACE_LEN} coins</span></div>`; }
+function renderRace(){
+  const s = cur, ls = L(s.id), sec = $("#raceSec"); if(!sec) return;
+  if(!ls.readDone || !actsDone(s)){
+    sec.innerHTML = `<div class="race"><p><strong>🪙 The stallkeeper’s riddles</strong></p><p>Finish the reading and every activity at this stall to unlock the riddles: ${RACE_LEN} questions in a row, ${RACE_SECONDS} seconds each. Answer all three to earn your stamp.</p></div>`;
+    return;
+  }
+  if(ls.race.done){
+    sec.innerHTML = `<div class="race">${coinsHTML(RACE_LEN)}
+      <p><strong>Stall finished!</strong> Letter <strong>${s.letter}</strong> is stamped in your guild passport.</p><button class="btn" id="backFair">Back to the fair</button></div>`;
+    $("#backFair").onclick = closeStall; return;
+  }
+  const lk = ls.race.lock;
+  if(lk){
+    const left = lk.need - lk.seen, ready = left <= 0;
+    sec.innerHTML = `<div class="race">${coinsHTML(0)}
+      <p><strong>The stallkeeper shakes his head.</strong> You missed: “${esc(lk.q)}”</p>
+      <p>The answer is in the <mark>highlighted</mark> part of the notes. Reread it ${ready ? "" : `(the timer runs while it is on your screen: ${fmt(left)} left)`} and then try the riddles again with new questions.</p>
+      <div class="btnrow"><button class="btn alt" id="showHl">Show me the highlighted part</button><button class="btn" id="again" ${ready ? "" : "disabled"}>Try the riddles again</button></div></div>`;
+    $("#showHl").onclick = () => go(document.getElementById(lk.ref));
+    $("#again").onclick = () => { const el = document.getElementById(lk.ref); if(el) el.classList.remove("missed"); ls.race.lock = null; save(); updatePill(); renderFair(); startRace(); };
+    return;
+  }
+  if(R){ drawQ(); return; }
+  sec.innerHTML = `<div class="race">${coinsHTML(0)}
+    <p><strong>🪙 Ready for the stallkeeper’s riddles?</strong> Answer ${RACE_LEN} questions in a row to earn your stamp. You have ${RACE_SECONDS} seconds for each one. A wrong answer sends you back to reread.</p>
+    <button class="btn" id="startRace">Start the riddles</button></div>`;
+  $("#startRace").onclick = startRace;
+}
+function pickQuestions(s){
+  const seen = L(s.id).race.seen;
+  return s.bank.map((q, n) => n).map(n => ({n, c: seen[n] || 0, r: Math.random()})).sort((x, y) => x.c - y.c || x.r - y.r).slice(0, RACE_LEN).map(x => x.n);
+}
+function startRace(){
+  R = {qs: pickQuestions(cur), idx: 0, busy: false};
+  renderRace();
+  $("#raceSec").scrollIntoView({behavior: RM ? "auto" : "smooth", block: "start"});
+}
+function drawQ(){
+  const s = cur, ls = L(s.id), n = R.qs[R.idx], q = s.bank[n];
+  ls.race.seen[n] = (ls.race.seen[n] || 0) + 1; save();
+  const opts = shuffle([q[1]].concat(q[2]));
+  $("#raceSec").innerHTML = `<div class="race">
+    <div class="race-meta"><span>Riddle ${R.idx + 1} of ${RACE_LEN}</span><span id="secs">${RACE_SECONDS}s</span></div>
+    <div id="coinBox">${coinsHTML(R.idx)}</div>
+    <div class="timer" id="timer"><div></div></div>
+    <div class="race-card" style="margin-top:12px"><p class="race-q">${esc(q[0])}</p><div class="opts" id="raceOpts"></div><div class="feedback" id="raceFb" aria-live="polite"></div></div></div>`;
+  const box = $("#raceOpts");
+  opts.forEach(t => { const b = Object.assign(document.createElement("button"), {className: "opt", textContent: t}); b.onclick = () => answer(t, b); box.appendChild(b); });
+  box.firstChild.focus({preventScroll: true});
+  const start = performance.now(), bar = $("#timer > div");
+  clearInterval(raceTimer);
+  if(teacher){ $("#secs").textContent = "no timer"; return; }
+  raceTimer = setInterval(() => {
+    if(document.hidden) return;
+    const left = Math.max(0, RACE_SECONDS - (performance.now() - start) / 1000);
+    bar.style.width = (left / RACE_SECONDS * 100) + "%";
+    $("#timer").classList.toggle("low", left < 6);
+    $("#secs").textContent = Math.ceil(left) + "s";
+    if(left <= 0) answer(null, null);
+  }, 100);
+}
+function answer(t, btn){
+  if(!R || R.busy) return; R.busy = true; clearInterval(raceTimer);
+  const s = cur, ls = L(s.id), n = R.qs[R.idx], q = s.bank[n], ok = t === q[1];
+  $$("#raceOpts .opt").forEach(b => b.disabled = true);
+  const fb = $("#raceFb");
+  if(ok){
+    btn.classList.add("ok"); fb.className = "feedback good"; fb.textContent = "Correct! A coin for you.";
+    $("#coinBox").innerHTML = coinsHTML(R.idx + 1, true);
+    setTimeout(() => { R.idx++; R.busy = false; if(R.idx < RACE_LEN) drawQ(); else finishRace(); }, 1400);
+  } else {
+    if(btn) btn.classList.add("bad");
+    fb.className = "feedback bad"; fb.textContent = (t === null ? "Time’s up!" : "Not quite!") + " Back to the notes you go.";
+    ls.race.misses++;
+    const ref = pid(s, q[3]);
+    ls.race.log.push({q: q[0], timeout: t === null});
+    ls.race.lock = {ref, q: q[0], need: teacher ? 0 : rereadNeed(document.getElementById(ref)), seen: 0};
+    save(); renderFair();
+    setTimeout(() => {
+      R = null; renderRace();
+      const el = document.getElementById(ref); if(el){ el.classList.add("missed"); go(el); }
+      updatePill();
+    }, 1700);
+  }
+}
+function rereadNeed(el){ return el ? Math.min(30, Math.max(10, Math.round(words(el) / 200 * 60))) : 10; }
+function finishRace(){
+  const s = cur, ls = L(s.id);
+  ls.race.done = true; R = null; fresher = s.id; save(); renderFair(); renderRace(); updatePill();
+  toast(`Stall ${s.n} finished! Letter ${s.letter} is stamped in your passport.`);
+  if(STALLS.every(stallComplete)) setTimeout(openLastCall, 2200);
+}
+
+/* ================= TICKER (reading and rereading timers) ================= */
+function updatePill(){
+  const pill = $("#pill"); if(!cur){ pill.hidden = true; return; }
+  const lk = curLock(L(cur.id));
+  if(!lk){ pill.hidden = true; return; }
+  const vis = refsOf(lk).some(id => visible(document.getElementById(id)));
+  pill.hidden = false;
+  pill.textContent = vis ? `📖 Reread the highlighted part: ${fmt(lk.need - lk.seen)} left` : `⏸ Reread timer paused (${fmt(lk.need - lk.seen)} left). Tap here to go to the highlighted part.`;
+}
+$("#pill").onclick = () => { const lk = cur && curLock(L(cur.id)); if(lk) go(document.getElementById(refsOf(lk)[0])); };
+function checkEnd(){
+  if(!cur || !$("#stallDlg").open) return;
+  const ls = L(cur.id); if(ls.readDone || ls.end) return;
+  if(visible($("#endmark"))){ ls.end = true; save(); updateReadbar(); }
+}
+$("#stallDlg").addEventListener("scroll", checkEnd, {passive: true});
+setInterval(() => {
+  if(!cur || !$("#stallDlg").open || document.hidden) return;
+  const ls = L(cur.id);
+  if(!ls.readDone){
+    if($$("#readSec .card").some(visible)){ ls.read++; save(); }
+    checkEnd(); updateReadbar();
+  }
+  if(ls.alock && ls.alock.seen >= ls.alock.need){ unlockAct(); }
+  const lk = curLock(ls);
+  if(lk){
+    if(refsOf(lk).some(id => visible(document.getElementById(id)))){ lk.seen++; save(); }
+    if(lk === ls.alock){ if(lk.seen >= lk.need) unlockAct(); else updateLockNote(); }
+    else if(lk.seen >= lk.need){ renderRace(); renderFair(); }
+    else renderRaceLockText(lk);
+  }
+  updatePill();
+}, 1000);
+function renderRaceLockText(lk){
+  const btn = $("#again"); if(!btn) return;
+  const p = btn.closest(".race").querySelectorAll("p")[1];
+  if(p) p.innerHTML = `The answer is in the <mark>highlighted</mark> part of the notes. Reread it (the timer runs while it is on your screen: ${fmt(lk.need - lk.seen)} left) and then try the riddles again with new questions.`;
+}
+
+/* ================= LAST CALL: SHORT ANSWERS ================= */
+function wc(t){ t = (t || "").trim(); return t ? t.split(/\s+/).length : 0; }
+function saReady(){ return SHORT.every((q, i) => teacher || wc((st.sa || {})[i]) >= SA_MIN); }
+function openLastCall(){
+  closeStall(); st.sa = st.sa || {};
+  const body = $("#saBody");
+  body.innerHTML = `<p>All six stalls are stamped! Before the fair closes, the town crier has one last call: answer these four questions in your own words. Write at least ${SA_MIN} words for each one (one or two sentences). Use the sentence starter in each box if it helps, and look back at the stalls if you need to. Your teacher will read and grade them. Your answers save automatically.</p>` +
+    SHORT.map((q, i) => `<div class="sa"><label for="sa${i}"><b>${i + 1}.</b> ${esc(q.q)}</label><textarea id="sa${i}" rows="3" placeholder="Sentence starter: ${esc(q.start)}"></textarea><p class="small sa-count" id="sac${i}"></p></div>`).join("") +
+    `<button class="btn" id="saSubmit">Submit my answers and close the fair</button><p class="feedback" id="saMsg"></p>`;
+  SHORT.forEach((q, i) => {
+    const t = $("#sa" + i); t.value = st.sa[i] || "";
+    const upd = () => { const n = wc(t.value); $("#sac" + i).textContent = n >= SA_MIN ? `✓ ${n} words` : `${n} of ${SA_MIN} words`; $("#sac" + i).style.color = n >= SA_MIN ? "var(--good)" : ""; $("#saSubmit").disabled = !saReady(); };
+    t.addEventListener("input", () => { st.sa[i] = t.value; save(); upd(); });
+    upd();
+  });
+  $("#saSubmit").onclick = () => {
+    if(!saReady()){ $("#saMsg").className = "feedback bad"; $("#saMsg").textContent = `Each answer needs at least ${SA_MIN} words.`; return; }
+    st.saDone = true; save(); $("#saDlg").close(); finishFair();
+  };
+  renderFair();
+  const d = $("#saDlg"); if(!d.open) d.showModal();
+}
+$("#saBtn").onclick = openLastCall;
+$("#saClose").onclick = () => $("#saDlg").close();
+
+/* ================= FINISH ================= */
+function finishFair(){
+  if(!st.finished){ st.finished = Date.now(); save(); }
+  closeStall(); renderFair(); openEnd(!st.autoDl);
+}
+function minutesIn(){ return st.started ? Math.max(1, Math.round(((st.finished || Date.now()) - st.started) / 60000)) : null; }
+function openEnd(autoDownload){
+  const rows = STALLS.map(s => `<tr><td>Stall ${s.n}: ${esc(s.title)}</td><td class="num">${stallGrade(s)}%</td></tr>`).join("");
+  $("#endBody").innerHTML = `
+    <div class="final-seals">${STALLS.map((s, k) => `<i style="animation-delay:${k * 0.15}s">${s.letter}</i>`).join("")}</div>
+    <p style="font-size:20px"><strong>Well done, ${esc(st.name)}!</strong> You visited all six stalls${minutesIn() ? ` in about ${minutesIn()} minute${minutesIn() === 1 ? "" : "s"}` : ""}.</p>
+    <table class="results"><thead><tr><th>Stall</th><th class="num">Grade</th></tr></thead><tbody>${rows}<tr class="total"><td>Overall</td><td class="num">${overall()}%</td></tr></tbody></table>
+    <p class="small">Each stall starts at 100: minus 10 for each missed riddle and 2 for each activity item missed on the first try (lowest stall grade 50).</p>
+    <p class="small">Your four short answers are included in your report for your teacher to grade.</p>
+    <p><strong>Your passport code for the Canvas Final Check:</strong></p>
+    <div class="bigcode">${CODE}</div>
+    <p><strong>Turn in your report:</strong> download it as a PDF, then upload the PDF to the Canvas assignment for this lesson.</p>
+    <div class="btnrow"><button class="btn" id="pdfBtn">Download my report (PDF)</button><button class="btn alt" id="printBtn">Print or save as PDF instead</button></div>
+    <p class="feedback" id="pdfMsg" aria-live="polite"></p>`;
+  $("#pdfBtn").onclick = downloadPDF;
+  $("#printBtn").onclick = printReport;
+  const d = $("#endDlg"); if(!d.open) d.showModal();
+  if(autoDownload) setTimeout(() => { if(downloadPDF()){ st.autoDl = true; save(); } }, 900);
+}
+$("#endClose").onclick = () => $("#endDlg").close();
+$("#resultsBtn").onclick = () => openEnd(false);
+
+function reportLines(){
+  const out = [], P = (t, o) => out.push(Object.assign({t}, o || {}));
+  P("The Medieval Fair: Lesson Report", {size: 17, bold: true, gap: 6});
+  P("Fine Arts Survey · The Middle Ages: Faith, Castles, and the Arts", {size: 11});
+  P(`Name: ${st.name}`, {bold: true, gap: 6});
+  P(`Finished: ${new Date(st.finished || Date.now()).toLocaleString()}`);
+  if(minutesIn()) P(`Time in the lesson: about ${minutesIn()} minute${minutesIn() === 1 ? "" : "s"}`);
+  P(`Overall grade: ${overall()}%`, {bold: true});
+  P(`Passport code for the Canvas Final Check: ${CODE}`);
+  STALLS.forEach(s => {
+    const ls = L(s.id);
+    P(`Stall ${s.n}: ${s.title}  -  ${stallGrade(s)}%`, {size: 13, bold: true, gap: 12});
+    P(`Reading time: ${fmt(ls.read)} (minimum ${fmt(ls.need || 0)})`);
+    s.acts.forEach((a, i) => { const x = ls.acts[i] || {}; P(`${a.title.replace(/^Try it: /, "Try it - ")}: ${x.first || 0} of ${a.max} correct on the first try`); });
+    (ls.alog || []).forEach(e => P(`   Reread after a wrong answer (${e.act.replace(/^Try it: /, "")}): ${e.item}`, {size: 10}));
+    const m = ls.race.misses;
+    P(`Riddles: ${m === 0 ? "no misses" : m + (m === 1 ? " miss" : " misses")}`);
+    ls.race.log.forEach(e => P(`   Missed and reread: ${e.q}${e.timeout ? " (time ran out)" : ""}`, {size: 10}));
+  });
+  P("Short answers (graded by your teacher)", {size: 13, bold: true, gap: 12});
+  SHORT.forEach((q, i) => { P(`${i + 1}. ${q.q}`, {bold: true, gap: 6}); P(((st.sa || {})[i] || "(no answer)").trim()); });
+  P("Grading: each stall starts at 100, minus 10 for each missed riddle and 2 for each activity item missed on the first try (lowest stall grade 50). The overall grade is the average of the six stalls.", {size: 10, gap: 12});
+  P("Upload this PDF to the Canvas assignment for this lesson.", {bold: true, gap: 4});
+  return out;
+}
+function plain(t){ return String(t).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, "-").replace(/…/g, "...").replace(/·/g, "-").replace(/[^\x00-\xFF]/g, ""); }
+function fileName(){ return ("The Medieval Fair - " + st.name).replace(/[^\w\- ]+/g, "").trim() + ".pdf"; }
+function downloadPDF(){
+  const msg = $("#pdfMsg");
+  if(!(window.jspdf && window.jspdf.jsPDF)){ if(msg){ msg.className = "feedback bad"; msg.textContent = "The PDF maker didn’t load. Use “Print or save as PDF instead” and choose Save as PDF."; } return false; }
+  try{
+    const doc = new window.jspdf.jsPDF({unit: "pt", format: "letter"});
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 54; let y = M;
+    reportLines().forEach(l => {
+      const size = l.size || 11; doc.setFont("helvetica", l.bold ? "bold" : "normal"); doc.setFontSize(size);
+      y += l.gap || 0;
+      doc.splitTextToSize(plain(l.t), W - 2 * M).forEach(ln => {
+        if(y + size > H - M){ doc.addPage(); y = M; }
+        doc.text(ln, M, y + size); y += size * 1.35;
+      });
+    });
+    doc.save(fileName());
+    if(msg){ msg.className = "feedback good"; msg.textContent = `Downloaded “${fileName()}”. Check your Downloads folder, then upload it to Canvas.`; }
+    return true;
+  }catch(e){ if(msg){ msg.className = "feedback bad"; msg.textContent = "The download was blocked. Use “Print or save as PDF instead” and choose Save as PDF."; } return false; }
+}
+function printReport(){
+  let div = $("#printReport");
+  if(!div){ div = document.createElement("div"); div.id = "printReport"; document.body.appendChild(div);
+    const css = document.createElement("style"); css.textContent = "#printReport{display:none}@media print{body>*:not(#printReport){display:none!important}#printReport{display:block;font-family:Arial,sans-serif;color:#000;padding:0 8px}#printReport p{margin:3px 0}}"; document.head.appendChild(css); }
+  div.innerHTML = reportLines().map(l => `<p style="font-size:${(l.size || 11) + 1}px;${l.bold ? "font-weight:700;" : ""}margin-top:${(l.gap || 0) + 3}px">${esc(l.t)}</p>`).join("");
+  window.print();
+}
+
+/* ================= PICTURE ZOOM ================= */
+let zoomFrom = null;
+$("#stallBody").addEventListener("click", e => {
+  const b = e.target.closest(".zoom"); if(!b) return;
+  const img = $("img", b); zoomFrom = b;
+  $("#zoomImg").src = img.src.replace(/width=\d+/, "width=1600"); $("#zoomImg").alt = img.alt; $("#zoomCap").textContent = b.dataset.cap;
+  $("#zoomDlg").showModal();
+});
+$("#zoomImg").addEventListener("error", () => { const b = zoomFrom && $("img", zoomFrom); if(b && $("#zoomImg").src !== b.src) $("#zoomImg").src = b.src; });
+$("#zoomClose").onclick = () => $("#zoomDlg").close();
+$("#zoomDlg").addEventListener("click", e => { if(e.target.id === "zoomDlg" || e.target.id === "zoomImg") $("#zoomDlg").close(); });
+$("#zoomDlg").addEventListener("close", () => { if(zoomFrom) zoomFrom.focus(); });
+
+/* ================= START ================= */
+$("#stallClose").onclick = closeStall;
+$("#stallDlg").addEventListener("close", () => { clearInterval(raceTimer); R = null; stopSound(); cur = null; $("#pill").hidden = true; renderFair(); });
+$("#signinForm").addEventListener("submit", e => {
+  const n = $("#nameIn").value.trim();
+  if(!n){ e.preventDefault(); return; }
+  st.name = n; st.started = st.started || Date.now(); save(); renderFair();
+});
+$("#signin").addEventListener("cancel", e => { if(!st.name) e.preventDefault(); });
+$("#resetBtn").onclick = () => {
+  if(confirm("Erase all progress on this device and start over?")){
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    st = fresh(); fresher = null; STALLS.forEach(s => s.acts.forEach(a => { delete a._order; delete a._cur; delete a._o; delete a._sel; delete a._mk; delete a._om; delete a._bad; }));
+    renderFair(); $("#signin").showModal();
+  }
+};
+renderWords(); buildFair(); renderFair();
+if(!st.name) $("#signin").showModal();
+else if(STALLS.every(stallComplete) && !st.finished) openLastCall();
+</script>
+</body>
+</html>
